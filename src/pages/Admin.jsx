@@ -98,10 +98,37 @@ export default function Admin() {
     loadGaps()
   }
 
+  // Haines Collection turns away server requests but allows browsers, so its feed is read here, from the staff member's browser.
+  async function syncHaines() {
+    const now = new Date().toISOString()
+    const strip = (h) => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1000)
+    let count = 0
+    for (let page = 1; page <= 60; page++) {
+      const d = await fetch(`https://hainescollection.co.uk/products.json?limit=250&page=${page}`).then((r) => r.json())
+      if (!d.products?.length) break
+      const rows = d.products.map((p) => ({
+        id: `haines:${p.id}`, partner_id: 'haines', external_id: String(p.id), title: p.title, maker: null,
+        type: p.product_type || null, description: strip(p.body_html), yards: null, price: null, currency: null,
+        price_note: 'Price at Haines Collection', image_url: p.images?.[0]?.src || null,
+        listing_url: `https://hainescollection.co.uk/products/${p.handle}`,
+        available: (p.variants || []).some((v) => v.available), last_checked_at: now,
+      }))
+      const { error } = await supabase.from('partner_items').upsert(rows, { onConflict: 'id' })
+      if (error) throw new Error(error.message)
+      count += rows.length
+    }
+    // Anything not seen in this run has sold or been removed.
+    await supabase.from('partner_items').update({ available: false }).eq('partner_id', 'haines').lt('last_checked_at', now)
+    return count
+  }
+
   async function syncPartners() {
     say('Checking partner listings…')
-    const { data, error } = await supabase.functions.invoke('partner-sync', { body: {} })
-    say(error ? 'Partner sync did not finish. See the function logs in Supabase.' : `Partner sync: ${JSON.stringify(data)}`)
+    let haines
+    try { haines = await syncHaines() } catch (e) { haines = `did not finish (${e.message})` }
+    const { data } = await supabase.functions.invoke('partner-sync', { body: { skip: ['haines'] } })
+    const ebay = data?.fabricland_folly
+    say(`Haines Collection: ${typeof haines === 'number' ? `${haines} listings checked` : haines}. Fabricland Folly: ${typeof ebay === 'number' ? `${ebay} listings checked` : 'needs eBay developer keys for automatic updates'}.`)
     loadGaps()
   }
 
