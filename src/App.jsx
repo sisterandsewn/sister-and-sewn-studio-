@@ -146,7 +146,7 @@ export default function App() {
         <NavLink to="/" end>Today</NavLink>
         <NavLink to="/ask">Ask</NavLink>
         <NavLink to="/collections">Collections</NavLink>
-        <NavLink to="/ready">Ready to ship</NavLink>
+        <NavLink to="/ready"><span className="long">Ready to ship</span><span className="short">Ready</span></NavLink>
         <NavLink to="/projects">Projects</NavLink>
       </nav>
     </Ctx.Provider>

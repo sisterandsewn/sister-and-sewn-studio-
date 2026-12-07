@@ -139,3 +139,29 @@ nav.tabs a { font-family: var(--type); letter-spacing: .08em }
 .pcard.open h2 { font-size: clamp(30px, 5vw, 40px) }
 .chips button.on { background: var(--ink); color: var(--bg); border-color: var(--ink) }
 @media (max-width: 480px) { nav.tabs a { font-size: 10.5px; letter-spacing: .04em; padding: 14px 2px 16px } }
+
+/* ---------- polish: photos, card actions, small screens ---------- */
+.card .img.cutout img { object-fit: contain; padding: 8%; box-sizing: border-box }
+@media (prefers-color-scheme: light) { .card .img.cutout img { mix-blend-mode: multiply } }
+@media (prefers-color-scheme: dark) { .card .img.cutout { background: #fff } }
+.card .img img { background: var(--card) }
+.acts { flex-direction: column; align-items: flex-start; gap: 0; margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 6px }
+.acts button.link, .acts a { min-height: 32px; display: inline-flex; align-items: center; text-align: left; font-size: 11.5px; letter-spacing: .14em; color: var(--ox) }
+.acts a { text-decoration: none }
+nav.tabs .short { display: none }
+@media (max-width: 600px) {
+  header.top { flex-wrap: nowrap; gap: 12px }
+  .brand { font-size: 21px; white-space: nowrap }
+  .brand small { margin-left: 6px; font-size: 9px; letter-spacing: .24em }
+  header.top .row { flex-wrap: nowrap; gap: 12px }
+  header.top .quiet, header.top button.link { font-size: 11px; letter-spacing: .08em; white-space: nowrap }
+  nav.tabs a { white-space: nowrap }
+  nav.tabs .long { display: none }
+  nav.tabs .short { display: inline }
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin-left: -20px; margin-right: -20px; padding: 0 20px; scrollbar-width: none }
+  .chips::-webkit-scrollbar { display: none }
+  .chips button { flex: none; padding: 0 14px }
+  main .row > div:has(> select), main .row > div:has(> input) { flex: 1 1 100% !important }
+  .acts button.link, .acts a { font-size: 10.5px; letter-spacing: .1em; min-height: 30px }
+  .card .meta { font-size: 13.5px; line-height: 1.45 }
+}

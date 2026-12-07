@@ -65,9 +65,9 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
           </>}
           {src === 'exchange' && !pillow && !onRemove && <>
             <button className="link" onClick={() => ask('sample')}>Ask about a sample</button>
-            <button className="link" onClick={() => ask('yardage')}>Need more? Request a quote</button>
+            <button className="link" onClick={() => ask('yardage')} title="Need more? More may be available, though not always.">Request a quote</button>
           </>}
-          {pillow && !onRemove && <button className="link" onClick={() => ask('pillow')}>Need more? Request a quote</button>}
+          {pillow && !onRemove && <button className="link" onClick={() => ask('pillow')} title="Need more, or a different size?">Request a quote</button>}
           {mine && <button className="link" onClick={() => releaseHold(item.id)}>Release</button>}
           {(item.product_url || item.listing_url)?.startsWith('https://') &&
             <a href={item.product_url || item.listing_url} target="_blank" rel="noreferrer">{src === 'partner' ? `View at ${item.partner_name}` : 'View'}</a>}
