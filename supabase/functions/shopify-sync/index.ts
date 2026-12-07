@@ -99,7 +99,7 @@ function mapProduct(p: P) {
         ...base, id: 'e' + p.legacyResourceId, title: p.title,
         original_house: house || txt(mf.maker) || txt(p.vendor),
         category,
-        yards: num(mf.yardage), piece_size: txt(mf.piece_size) || (size ? size[0] : null) || (typeSize ? `${typeSize[1]}″ × ${typeSize[2]}″` : null),
+        yards: num(mf.yardage) ?? (tags.includes('sold-by-the-yard') ? (p.totalInventory ?? null) : null), piece_size: txt(mf.piece_size) || (size ? size[0] : null) || (typeSize ? `${typeSize[1]}″ × ${typeSize[2]}″` : null),
         quantity_available: p.totalInventory ?? null,
         status: p.status === 'ACTIVE' && (p.totalInventory ?? 0) > 0 ? 'available' : 'sold',
       },
