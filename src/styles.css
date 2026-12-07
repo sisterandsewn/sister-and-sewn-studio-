@@ -1,0 +1,81 @@
+/* Sister & Sewn Studio: an editorial design publication meets an organized textile showroom. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#FAF4E8, #1E1814);
+  --card: light-dark(#F1E9DB, #2A221D);
+  --ink: light-dark(#2A211C, #F1E9DB);
+  --soft: light-dark(#4F443D, #CDBFAE);
+  --gold: light-dark(#8A6F45, #C9A24B);
+  --rule: light-dark(#D9C9AC, #4A3F38);
+  --ox: light-dark(#6B2334, #C27286);
+  --ok: light-dark(#2F4A2A, #BFD8B6);
+  --mt: light-dark(#5C2F47, #E2B9CF);
+  --serif: "Cormorant Garamond", Georgia, serif;
+}
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 300 16px/1.6 Jost, system-ui, sans-serif; letter-spacing: .01em; overflow-x: clip; -webkit-font-smoothing: antialiased }
+h1, h2, h3, .serif { font-family: var(--serif); font-weight: 500; line-height: 1.05; margin: 0; text-wrap: balance }
+h1 { font-size: clamp(40px, 8vw, 68px); letter-spacing: -.01em }
+h2 { font-size: clamp(26px, 4vw, 34px) }
+a { color: var(--ox) }
+button, input, select, textarea { font: inherit; color: inherit }
+button { min-height: 44px; cursor: pointer; border: 1px solid var(--ink); background: transparent; padding: 0 20px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; transition: background .2s, color .2s }
+button:hover { background: var(--ink); color: var(--bg) }
+button:disabled { opacity: .5; cursor: default }
+button.pri { background: var(--ox); border-color: var(--ox); color: #FAF4E8 }
+button.pri:hover { background: var(--ink); border-color: var(--ink) }
+button.link { border: 0; padding: 0; min-height: 32px; background: none; color: var(--ox); font-size: 11px; letter-spacing: .16em }
+button.link:hover { color: var(--ink) }
+input, select, textarea { min-height: 44px; border: 0; border-bottom: 1px solid var(--gold); background: transparent; padding: 8px 2px; font-size: 16px; font-weight: 300; width: 100%; border-radius: 0 }
+textarea.brief { font-family: var(--serif); font-size: 24px; font-style: italic; line-height: 1.35 }
+label { font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold) }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+
+.top { display: flex; justify-content: space-between; align-items: center; padding: 22px max(5vw, 20px) 14px; max-width: 1240px; margin: auto; border-bottom: 1px solid var(--rule) }
+.brand { font-family: var(--serif); font-size: 26px; font-weight: 500; text-decoration: none; color: var(--ink) }
+.brand small { font-family: Jost; font-weight: 400; font-size: 10px; letter-spacing: .32em; color: var(--gold); margin-left: 10px; vertical-align: 3px }
+main { max-width: 1240px; margin: auto; padding: 28px max(5vw, 20px) 96px; animation: rise .5s ease both }
+@keyframes rise { from { opacity: 0; transform: translateY(6px) } }
+
+nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--rule); z-index: 5; padding-bottom: env(safe-area-inset-bottom) }
+nav.tabs a { flex: 1; text-align: center; padding: 14px 0 16px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--soft); text-decoration: none }
+nav.tabs a.active { color: var(--ink); font-weight: 500 }
+nav.tabs a.active::after { content: ""; display: block; width: 18px; height: 1px; background: var(--ox); margin: 7px auto 0 }
+
+.lbl { font-size: 10.5px; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); margin: 44px 0 18px; display: flex; align-items: center; gap: 14px }
+.lbl::after { content: ""; flex: 1; height: 1px; background: var(--rule) }
+.note { font-size: 14px; color: var(--soft) }
+.panel { background: var(--card); padding: 22px 24px; margin-top: 18px }
+.row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end }
+.stack { display: grid; gap: 14px }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 36px 24px }
+.card { display: flex; flex-direction: column }
+.card .img { position: relative; width: 100%; aspect-ratio: 4/5; overflow: hidden; background: var(--card) }
+.card .img > * { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease }
+.card:hover .img > * { transform: scale(1.015) }
+.texture::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgb(255 255 255/.06) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0/.04) 0 1px, transparent 1px 3px); mix-blend-mode: multiply }
+.mk { font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin-top: 14px }
+.card h3 { font-size: 24px; margin-top: 4px }
+.meta { font-size: 13.5px; color: var(--soft); margin-top: 4px }
+.badge { display: inline-block; font-size: 11px; letter-spacing: .06em; padding: 3px 0; margin: 8px 14px 0 0; color: var(--mt); border-bottom: 1px solid currentColor }
+.badge.ok { color: var(--ok) }
+.why { font-family: var(--serif); font-size: 18px; font-style: italic; margin-top: 8px; line-height: 1.3 }
+.acts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; align-items: center }
+.acts a { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; text-decoration: none }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 }
+.chips button { min-height: 38px; font-size: 11px; border-color: var(--rule); color: var(--soft) }
+.cta { display: flex; justify-content: space-between; align-items: center; width: 100%; background: var(--ink); color: var(--bg); border: 0; padding: 26px 28px; margin-top: 48px; font-family: var(--serif); font-size: clamp(22px, 4vw, 30px); text-transform: none; letter-spacing: 0; text-align: left }
+.cta:hover { background: var(--ox) }
+.task { display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); align-items: baseline }
+.task:last-child { border: 0 }
+.dot { width: 6px; height: 6px; border-radius: 3px; background: var(--ox); flex: none; transform: translateY(-3px) }
+.center { min-height: 80vh; display: grid; place-items: center; text-align: center; padding: 24px }
+
+@media (max-width: 600px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px }
+  .card h3 { font-size: 20px }
+  .panel { padding: 18px }
+}

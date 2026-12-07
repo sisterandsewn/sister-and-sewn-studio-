@@ -1,0 +1,32 @@
+# Sister & Sewn Studio
+
+A mobile-first web app (PWA) for interior designers: a sourcing companion for Sister & Sewn's artist-led textiles and wallcoverings, the Trade Exchange, and recirculation partners. It is not a shop. Designers buy on sisterandsewn.com (Shopify), which stays the store of record.
+
+Stack: React + Vite (plain JavaScript), Supabase (Postgres, Auth, Storage, Edge Functions in Deno), Anthropic API for the AI Desk. Deployed as a static site (Vercel or Netlify).
+
+## Non-negotiable rules
+
+1. **Never invent product data.** Every product fact on screen (price, width, repeat, content, lead time, yardage, stock) comes from the database. Empty fields show "Not provided". The AI may only refer to records returned by the search tool, and the server checks every id before returning it.
+2. **Availability is labelled.** Catalog items: "Made to order · lead time". Exchange pieces: measured yardage. Partner items: "Listed by [partner], checked [date]".
+3. **Trade pricing.** 20% off Sister & Sewn fabric and wallpaper; 10% off all Trade Exchange fabric and items (already deeply discounted). Partner items carry no trade discount. Until Shopify sign-in is built, show "Trade price on sign-in" and never calculate a trade price in the app.
+4. **Client view never receives trade prices, SKUs, supplier or partner names, or partner links.** Build it from an allow-list of fields, not by hiding fields with CSS.
+5. **Recirculation partners (beta, goodwill):** Haines Collection (Shopify product feed) and Fabricland Folly by Katharine Hable (two eBay shops: FabriclandFolly, FoundtheBestFabric). Not Sister & Sewn SKUs, no commission, link out to the partner to buy. ffolle is a signed maker, not a partner.
+6. **Holds:** Exchange pieces only, trade members only. 48 hours standard; 5 business days when a swatch is requested; one 24-hour extension approved by staff; at most 3 active holds per designer. Partner pieces cannot be held.
+7. **The Desk:** AI drafts, staff approve. Nothing reaches a designer without approval.
+8. Secrets (Anthropic key, Supabase service key) live only in Supabase Edge Function secrets. Never in client code or the repo.
+9. Do not modify the live Shopify store from this project without explicit approval.
+
+## Brand and voice
+
+- Colors: espresso #2A211C (text), oxblood #6B2334 (primary actions), aubergine #5C2F47, antique gold #B89A6A / #C9A24B (rules, labels), warm cream #FAF4E8 (ground), deeper cream #F1E9DB (panels).
+- Type: Cormorant Garamond for headlines, product names and briefs; Jost (light 300 body) for UI. Maker names in small spaced capitals.
+- Look: an editorial design publication meets an organized textile showroom. Generous space, hairline gold rules, portrait product images, quiet text links. No shadows, gradients, outlined or stroked text, emoji, or text over busy pattern.
+- Voice: calm and precise. No exclamation points, no em dashes, no urgency language, never the word "cloth". Use "The Founding Collection", "Studio Release", "the Trade Exchange".
+
+## Layout
+
+- `src/pages/` one file per screen: Today, Ask, Projects, Exchange, Desk (staff), Admin (staff), SignIn.
+- `src/components/` shared pieces (ProductCard, Swatch, Nav).
+- `supabase/migrations/` schema and row-level security. Every table has RLS on.
+- `supabase/functions/desk-search/` the AI search used by Ask and the Desk.
+- `seed/` CSV snapshots exported from Shopify, imported through the Admin screen.

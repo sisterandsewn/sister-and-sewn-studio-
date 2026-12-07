@@ -1,0 +1,61 @@
+import { useState } from 'react'
+import { useStudio } from '../App.jsx'
+import Swatch from './Swatch.jsx'
+import { fmtDate, money } from '../lib/util.js'
+
+// One product, Exchange piece or partner item. Every fact comes from the record.
+export default function ProductCard({ item, why, projectId, clientMode, onRemove }) {
+  const { holds, session, saveToProject, placeHold, releaseHold } = useStudio()
+  const [msg, setMsg] = useState('')
+  const src = item.src
+  const hold = holds[item.id]
+  const held = hold && new Date(hold.ends_at) > new Date()
+  const mine = held && hold.user_id === session.user.id
+
+  const label = src === 'exchange' ? `Trade Exchange · ${item.maker || ''}`
+    : src === 'partner' ? `Listed by ${item.partner_name}` : item.maker
+  const details = [
+    src === 'catalog' && item.ground,
+    item.repeat && `repeat ${String(item.repeat).split(' (')[0]}`,
+    item.scale && `${item.scale} scale`,
+  ].filter(Boolean).join(' · ')
+
+  async function save() { setMsg(await saveToProject(item.id, projectId) ? 'Saved' : 'Could not save') }
+  async function hold48(reason) { const e = await placeHold(item.id, reason); setMsg(e || '') }
+
+  return (
+    <article className="card">
+      <Swatch item={item} />
+      <div className="mk">{clientMode ? item.maker || '' : label}</div>
+      <h3>{item.title}</h3>
+      {!clientMode && <div className="meta">{details || 'Details not provided'}</div>}
+      <div>
+        {src === 'catalog' && item.lead_time && !clientMode && <span className="badge">Made to order · {item.lead_time}</span>}
+        {src === 'exchange' && <span className="badge ok">{item.yards ? `${item.yards} yd` : item.piece_size || 'One piece'}</span>}
+        {src === 'partner' && <span className="badge">Checked {fmtDate(item.last_checked_at)}</span>}
+        {held && <span className="badge">{mine ? 'Your hold' : 'Held'} until {fmtDate(hold.ends_at)}</span>}
+      </div>
+      {!clientMode && (
+        <div className="meta">
+          {src === 'partner'
+            ? (item.price ? `${money(item.price, item.currency || 'USD')} at ${item.partner_name}` : `Price at ${item.partner_name}`)
+            : item.price ? `${money(item.price)}${src === 'catalog' ? ' per yard' : ''} · trade price on sign-in` : 'Price not provided'}
+        </div>
+      )}
+      {why && <div className="why">{why}</div>}
+      {!clientMode && (
+        <div className="acts">
+          {onRemove ? <button className="link" onClick={onRemove}>Remove</button> : <button className="link" onClick={save}>Save</button>}
+          {src === 'exchange' && !held && !onRemove && <>
+            <button className="link" onClick={() => hold48('standard')}>Hold 48 hours</button>
+            <button className="link" onClick={() => hold48('swatch')}>Hold with swatch</button>
+          </>}
+          {mine && <button className="link" onClick={() => releaseHold(item.id)}>Release</button>}
+          {(item.product_url || item.listing_url)?.startsWith('https://') &&
+            <a href={item.product_url || item.listing_url} target="_blank" rel="noreferrer">{src === 'partner' ? `View at ${item.partner_name}` : 'View'}</a>}
+        </div>
+      )}
+      {msg && <div className="note" role="status">{msg}</div>}
+    </article>
+  )
+}

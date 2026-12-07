@@ -1,0 +1,12 @@
+{
+  "name": "Sister & Sewn Studio",
+  "short_name": "Studio",
+  "description": "A sourcing companion for interior designers, from Sister & Sewn.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF4E8",
+  "theme_color": "#FAF4E8",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

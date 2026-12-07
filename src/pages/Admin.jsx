@@ -1,0 +1,95 @@
+import { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase.js'
+import { parseCSV, fmtDate } from '../lib/util.js'
+
+const num = (v) => (v === '' || v == null || isNaN(Number(v)) ? null : Number(v))
+const txt = (v) => (v === '' || v == null ? null : String(v))
+
+function toProduct(r) {
+  return {
+    id: 'p' + r.shopify_product_id, shopify_product_id: r.shopify_product_id, handle: txt(r.handle),
+    title: String(r.title || '').replace(/\s*-\s*(Fabric|Wallpaper)$/, ''), type: txt(r.type), maker: txt(r.maker),
+    pattern: txt(r.pattern), scale: txt(r.scale), repeat: txt(r.repeat), repeat_type: txt(r.repeat_type), ground: txt(r.ground),
+    width_in: num(r.width_in), content: txt(r.content), lead_time: txt(r.lead_time), sold_by_the_yard: r.sold_by_the_yard === 'true',
+    price: num(r.price), sample_price: num(r.sample_price), sku: txt(r.sku), image_url: txt(r.image_url),
+    product_url: txt(r.product_url), collections: txt(r.collections), tags: txt(r.tags), updated_at: new Date().toISOString(),
+  }
+}
+function toLot(r) {
+  return {
+    id: 'e' + r.shopify_product_id, shopify_product_id: r.shopify_product_id, handle: txt(r.handle), title: r.title,
+    original_house: txt(r.original_house), type: txt(r.type), pattern: txt(r.pattern), scale: txt(r.scale),
+    yards: num(r.yards), piece_size: txt(r.piece_size), repeat: txt(r.repeat), price: num(r.price),
+    quantity_available: num(r.quantity_available), image_url: txt(r.image_url), product_url: txt(r.product_url),
+    collections: txt(r.collections), tags: txt(r.tags), status: r.status === 'available' ? 'available' : 'check',
+    updated_at: new Date().toISOString(),
+  }
+}
+
+export default function Admin() {
+  const [log, setLog] = useState([])
+  const [gaps, setGaps] = useState(null)
+  const [partners, setPartners] = useState([])
+  const say = (m) => setLog((l) => [m, ...l])
+
+  async function loadGaps() {
+    const [{ data: p }, { data: l }, { data: pt }] = await Promise.all([
+      supabase.from('products').select('title, width_in, repeat, scale, ground, type').in('type', ['Fabric', 'Wallpaper']),
+      supabase.from('exchange_lots').select('title, yards, piece_size, status'),
+      supabase.from('partners').select('*'),
+    ])
+    setPartners(pt || [])
+    setGaps({
+      width: (p || []).filter((r) => !r.width_in).length, repeat: (p || []).filter((r) => !r.repeat).length,
+      scale: (p || []).filter((r) => !r.scale).length, content: (p || []).filter((r) => !r.ground).length,
+      yards: (l || []).filter((r) => !r.yards && !r.piece_size).length, check: (l || []).filter((r) => r.status === 'check').length,
+      total: (p || []).length,
+    })
+  }
+  useEffect(() => { loadGaps() }, [])
+
+  async function importFile(e, kind) {
+    const file = e.target.files[0]; if (!file) return
+    const rows = parseCSV(await file.text())
+    const recs = rows.filter((r) => r.shopify_product_id).map(kind === 'products' ? toProduct : toLot)
+    const table = kind === 'products' ? 'products' : 'exchange_lots'
+    for (let i = 0; i < recs.length; i += 200) {
+      const { error } = await supabase.from(table).upsert(recs.slice(i, i + 200), { onConflict: 'id' })
+      if (error) { say(`Import stopped: ${error.message}`); return }
+    }
+    say(`Imported ${recs.length} rows into ${kind === 'products' ? 'the catalog' : 'the Trade Exchange'}. Reload the app to see them.`)
+    loadGaps()
+  }
+
+  async function syncPartners() {
+    say('Checking partner listings…')
+    const { data, error } = await supabase.functions.invoke('partner-sync', { body: {} })
+    say(error ? 'Partner sync did not finish. See the function logs in Supabase.' : `Partner sync: ${JSON.stringify(data)}`)
+    loadGaps()
+  }
+
+  return (
+    <main>
+      <h1>Admin</h1>
+      <p className="lbl">Import from Shopify exports</p>
+      <div className="row">
+        <div style={{ flex: 1 }}><label htmlFor="cp">Catalog CSV</label><input id="cp" type="file" accept=".csv" onChange={(e) => importFile(e, 'products')} /></div>
+        <div style={{ flex: 1 }}><label htmlFor="ce">Trade Exchange CSV</label><input id="ce" type="file" accept=".csv" onChange={(e) => importFile(e, 'lots')} /></div>
+      </div>
+      <p className="note">Use the files in the seed folder of the project. Importing again updates rows instead of duplicating them.</p>
+      {log.map((m, i) => <p className="note" key={i}>{m}</p>)}
+
+      <p className="lbl">Data to fill in</p>
+      {gaps && <div className="panel">
+        <div className="task"><span className="dot" /><span>{gaps.width} of {gaps.total} fabrics and wallpapers have no width (calculators need it)</span></div>
+        <div className="task"><span className="dot" /><span>{gaps.repeat} have no repeat, {gaps.scale} have no scale, {gaps.content} have no content</span></div>
+        <div className="task"><span className="dot" /><span>{gaps.yards} Exchange pieces have no yardage or piece size; {gaps.check} need a stock check</span></div>
+      </div>}
+
+      <p className="lbl">Recirculation partners</p>
+      {partners.map((p) => <div className="task" key={p.id}><span className="dot" style={{ background: 'var(--gold)' }} /><span>{p.name} · {p.feed} feed · {p.active ? 'active' : 'paused'}</span></div>)}
+      <button style={{ marginTop: 14 }} onClick={syncPartners}>Sync partner listings now</button>
+      <p className="note">Runs nightly once scheduled. Last change shown in each listing as its checked date. Today: {fmtDate(new Date())}</p>
+    </main>
+  )
+}

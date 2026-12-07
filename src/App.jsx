@@ -1,0 +1,137 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { NavLink, Route, Routes, Navigate, useLocation } from 'react-router-dom'
+import { supabase, configured } from './lib/supabase.js'
+import SignIn from './pages/SignIn.jsx'
+import Today from './pages/Today.jsx'
+import Ask from './pages/Ask.jsx'
+import Projects from './pages/Projects.jsx'
+import Exchange from './pages/Exchange.jsx'
+import Desk from './pages/Desk.jsx'
+import Admin from './pages/Admin.jsx'
+import ClientView from './pages/ClientView.jsx'
+
+const Ctx = createContext(null)
+export const useStudio = () => useContext(Ctx)
+
+export default function App() {
+  const loc = useLocation()
+  const [session, setSession] = useState(undefined)
+  const [profile, setProfile] = useState(null)
+  const [items, setItems] = useState({})       // id -> product, Exchange lot or partner item
+  const [holds, setHolds] = useState({})       // lot id -> hold
+  const [projects, setProjects] = useState([]) // with project_items
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!configured) return
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    return () => sub.subscription.unsubscribe()
+  }, [])
+
+  const loadProjects = useCallback(async () => {
+    const { data, error: e } = await supabase.from('projects')
+      .select('*, project_items(*), notes(*)').order('created_at', { ascending: false })
+    if (e) { setError('Could not load your projects.'); return }
+    setProjects(data || [])
+    // Partner pieces saved to projects are not in the preloaded catalog: fetch them.
+    const pids = [...new Set((data || []).flatMap((p) => (p.project_items || []).map((i) => i.item_id)).filter((id) => id.includes(':')))]
+    if (pids.length) {
+      const { data: pis } = await supabase.from('partner_items').select('*, partners(name)').in('id', pids)
+      setItems((m) => {
+        const n = { ...m }
+        for (const r of pis || []) n[r.id] = { ...r, src: 'partner', partner_name: r.partners?.name }
+        return n
+      })
+    }
+  }, [])
+
+  const loadHolds = useCallback(async () => {
+    const { data } = await supabase.from('holds').select('*').gt('ends_at', new Date().toISOString())
+    setHolds(Object.fromEntries((data || []).map((h) => [h.lot_id, h])))
+  }, [])
+
+  useEffect(() => {
+    if (!session) return
+    ;(async () => {
+      const uid = session.user.id
+      const [{ data: p }, { data: prods }, { data: lots }] = await Promise.all([
+        supabase.from('profiles').select('*').eq('id', uid).single(),
+        supabase.from('products').select('*'),
+        supabase.from('exchange_lots').select('*').eq('status', 'available'),
+      ])
+      setProfile(p)
+      const map = {}
+      for (const r of prods || []) map[r.id] = { ...r, src: 'catalog' }
+      for (const r of lots || []) map[r.id] = { ...r, src: 'exchange', maker: r.original_house }
+      setItems(map)
+      loadProjects(); loadHolds()
+    })()
+    const ch = supabase.channel('holds').on('postgres_changes', { event: '*', schema: 'public', table: 'holds' }, loadHolds).subscribe()
+    return () => { supabase.removeChannel(ch) }
+  }, [session, loadProjects, loadHolds])
+
+  const addItems = useCallback((list) => setItems((m) => {
+    const n = { ...m }; for (const r of list) n[r.id] = r; return n
+  }), [])
+
+  const saveToProject = useCallback(async (itemId, projectId) => {
+    let pid = projectId || projects[0]?.id
+    if (!pid) {
+      const { data } = await supabase.from('projects').insert({ name: 'Saved' }).select().single()
+      pid = data?.id
+    }
+    if (!pid) return false
+    const { error: e } = await supabase.from('project_items').upsert({ project_id: pid, item_id: itemId }, { onConflict: 'project_id,item_id' })
+    await loadProjects()
+    return !e
+  }, [projects, loadProjects])
+
+  const placeHold = useCallback(async (lotId, reason) => {
+    const { error: e } = await supabase.rpc('place_hold', { p_lot: lotId, p_reason: reason })
+    await loadHolds()
+    return e ? e.message : ''
+  }, [loadHolds])
+
+  const releaseHold = useCallback(async (lotId) => {
+    await supabase.from('holds').delete().eq('lot_id', lotId); await loadHolds()
+  }, [loadHolds])
+
+  const staff = profile && (profile.role === 'staff' || profile.role === 'admin')
+  const value = useMemo(() => ({ session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, releaseHold }),
+    [session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, releaseHold])
+
+  if (loc.pathname.startsWith('/c/')) return <Routes><Route path="/c/:token" element={<ClientView />} /></Routes>
+  if (!configured) return <div className="center"><div><h1>Almost ready</h1><p className="note">Add the Supabase address and key to the environment settings. See README.md.</p></div></div>
+  if (session === undefined) return <div className="center note">Opening the Studio…</div>
+  if (!session) return <SignIn />
+
+  return (
+    <Ctx.Provider value={value}>
+      <header className="top">
+        <NavLink to="/" className="brand">Sister &amp; Sewn<small>STUDIO</small></NavLink>
+        <span className="row" style={{ alignItems: 'center' }}>
+          {staff && <NavLink to="/admin" className="note">Admin</NavLink>}
+          <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button>
+        </span>
+      </header>
+      {error && <p className="note" style={{ textAlign: 'center' }}>{error}</p>}
+      <Routes>
+        <Route path="/" element={<Today />} />
+        <Route path="/ask" element={<Ask />} />
+        <Route path="/projects" element={<Projects />} />
+        <Route path="/exchange" element={<Exchange />} />
+        <Route path="/desk" element={staff ? <Desk /> : <Navigate to="/" />} />
+        <Route path="/admin" element={staff ? <Admin /> : <Navigate to="/" />} />
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+      <nav className="tabs">
+        <NavLink to="/" end>Today</NavLink>
+        <NavLink to="/ask">Ask</NavLink>
+        <NavLink to="/projects">Projects</NavLink>
+        <NavLink to="/exchange">Exchange</NavLink>
+        {staff && <NavLink to="/desk">Desk</NavLink>}
+      </nav>
+    </Ctx.Provider>
+  )
+}
