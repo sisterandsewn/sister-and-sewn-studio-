@@ -459,3 +459,9 @@ grant execute on function public.my_trade_status() to authenticated;
 revoke all on all tables in schema public from anon;
 alter default privileges in schema public revoke all on tables from anon;
 grant execute on function public.client_view(text) to anon;
+
+-- 0011_cart_variants.sql
+-- Add to cart: the Shopify variants a designer can send to the sisterandsewn.com cart.
+-- products.variants: [{ "id": "44532733476963", "colourway": "Tequila", "kind": "yard" | "sample", "price": 165, "available": true }]
+alter table public.products add column if not exists variants jsonb;
+alter table public.exchange_lots add column if not exists variant_id text;

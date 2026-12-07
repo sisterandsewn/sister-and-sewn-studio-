@@ -13,6 +13,7 @@ import Makers from './pages/Makers.jsx'
 import Collections from './pages/Collections.jsx'
 import Pillows from './pages/Pillows.jsx'
 import Pending from './pages/Pending.jsx'
+import Calculator from './pages/Calculator.jsx'
 
 const Ctx = createContext(null)
 export const useStudio = () => useContext(Ctx)
@@ -139,6 +140,7 @@ export default function App() {
               <option value="hidden">Hide prices</option>
             </select>
           </label>
+          <NavLink to="/calculate" className="quiet">Calculators</NavLink>
           {staff && <NavLink to="/desk" className="quiet">Desk</NavLink>}
           {staff && <NavLink to="/admin" className="quiet">Admin</NavLink>}
           <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button>
@@ -154,6 +156,7 @@ export default function App() {
         <Route path="/ready" element={<Navigate to="/exchange" replace />} />
         <Route path="/collections" element={<Collections />} />
         <Route path="/makers" element={<Makers />} />
+        <Route path="/calculate" element={<Calculator />} />
         <Route path="/desk" element={staff ? <Desk /> : <Navigate to="/" />} />
         <Route path="/admin" element={staff ? <Admin /> : <Navigate to="/" />} />
         <Route path="*" element={<Navigate to="/" />} />

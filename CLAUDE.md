@@ -30,7 +30,8 @@ Stack: React + Vite (plain JavaScript), Supabase (Postgres, Auth, Storage, Edge 
 - `src/pages/` one file per screen: Today, Ask, Collections (fabric and wallpaper from the collections and makers), Exchange (the Trade Exchange: remnants of fabric, wallpaper and trim), Pillows (ready-to-ship pillows, kept separate from the Exchange), Projects, Makers, Desk (staff), Admin (staff), SignIn, ClientView.
 - Ready-to-ship pillows are sewn by a hired seamstress: never label them as sewn by the sisters. "Sewn in house" is fine. Pillows cannot be held; designers can request a quote for more. The Studio catalog holds only Fabric and Wallpaper product types; inserts, add-ons and services are not shown.
 - Editorial content (makers, stories) comes from the Shopify store's collections and Journal. Use her words; do not write new maker biographies.
-- `src/components/` shared pieces (ProductCard, Swatch, Nav).
+- Ordering: the Studio never takes payment. "Add to cart" sends the chosen Shopify variant to the sisterandsewn.com cart (`/cart/add?id=&quantity=`); the designer signs in there and checks out, where trade pricing and free trade samples (the TRADE — Free samples discounts) apply. Collections fabric has a 2-yard minimum; Haines Collection yardage is by quote. Calculators (`/calculate`) give starting-point estimates on 54-inch fabric and wallpaper by the linear yard; the workroom or installer has the final say.
+- `src/components/` shared pieces (ProductCard, Swatch, Nav, OrderBox).
 - `supabase/migrations/` schema and row-level security. Every table has RLS on.
 - `supabase/functions/desk-search/` the AI search used by Ask and the Desk.
 - `supabase/functions/shopify-sync/` read-only sync of the Shopify catalog and Trade Exchange (Dev Dashboard app, client credentials, product and inventory webhooks).

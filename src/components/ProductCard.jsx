@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useStudio } from '../App.jsx'
 import Swatch from './Swatch.jsx'
+import OrderBox from './OrderBox.jsx'
 import { fmtDate, money, tradeTerms, priceUnit } from '../lib/util.js'
 
 // "Tequila: raspberry red and saffron on butter yellow" lines become "Tequila · Kingfisher · ..."; a single colourway shows its colours.
@@ -81,10 +82,13 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
           </>}
           {pillow && !onRemove && <button className="link" onClick={() => ask('pillow')} title="Need more, or a different size?">Request a quote</button>}
           {mine && <button className="link" onClick={() => releaseHold(item.id)}>Release</button>}
+          {src === 'catalog' && /haines/i.test(String(item.maker || '')) && !onRemove && (!Array.isArray(item.variants) || !item.variants.length) &&
+            <button className="link" onClick={() => ask('yardage')}>Request a quote</button>}
           {(item.product_url || item.listing_url)?.startsWith('https://') &&
-            <a href={item.product_url || item.listing_url} target="_blank" rel="noreferrer">{src === 'partner' ? `View at ${item.partner_name}` : 'View'}</a>}
+            <a href={item.product_url || item.listing_url} target="_blank" rel="noreferrer">{src === 'partner' ? `View at ${item.partner_name}` : 'View on sisterandsewn.com'}</a>}
         </div>
       )}
+      {!clientMode && (src === 'catalog' || (src === 'exchange' && (!held || mine))) && <OrderBox item={item} onQuote={() => ask('yardage')} />}
       {msg && <div className="note" role="status">{msg}</div>}
     </article>
   )

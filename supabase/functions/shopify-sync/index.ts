@@ -50,7 +50,7 @@ const FIELDS = `
   id legacyResourceId handle title productType vendor status tags onlineStoreUrl totalInventory
   featuredMedia { preview { image { url } } }
   collections(first: 20) { nodes { title } }
-  variants(first: 50) { nodes { title price sku } }
+  variants(first: 50) { nodes { legacyResourceId title price sku availableForSale selectedOptions { name value } } }
   metafields(first: 60, namespace: "custom") { nodes { key value } }`
 
 // ---------- Mapping: only what the store says, nothing invented ----------
@@ -101,6 +101,7 @@ function mapProduct(p: P) {
         category,
         yards: num(mf.yardage) ?? (tags.includes('sold-by-the-yard') ? (p.totalInventory ?? null) : null), piece_size: txt(mf.piece_size) || (size ? size[0] : null) || (typeSize ? `${typeSize[1]}″ × ${typeSize[2]}″` : null),
         quantity_available: p.totalInventory ?? null,
+        variant_id: main.legacyResourceId ? String(main.legacyResourceId) : null,
         status: p.status === 'ACTIVE' && (p.totalInventory ?? 0) > 0 ? 'available' : 'sold',
       },
     }
@@ -121,6 +122,15 @@ function mapProduct(p: P) {
         || (p.productType === 'Fabric' && isHaines(txt(mf.maker) || txt(p.vendor)) ? HAINES_WIDTH : null)
         || (housePrinted(p.productType, txt(mf.maker) || txt(p.vendor), p.title) ? `${HOUSE_WIDTH_IN} in` : null),
       sample_price: sample ? num(sample.price) : null, sku: txt(main.sku),
+      // Each colourway's sample and by-the-yard options, so the Studio can add the right one to the website cart.
+      variants: variants.filter((v) => v.legacyResourceId).map((v) => {
+        const opt = (n: RegExp) => (v.selectedOptions || []).find((o: P) => n.test(o.name))?.value || null
+        const order = opt(/order type/i) || v.title
+        return {
+          id: String(v.legacyResourceId), colourway: opt(/colou?rway|color|colour/i),
+          kind: /sample|memo/i.test(order) ? 'sample' : 'yard', price: num(v.price), available: v.availableForSale !== false,
+        }
+      }),
     },
     active: p.status === 'ACTIVE',
   }
