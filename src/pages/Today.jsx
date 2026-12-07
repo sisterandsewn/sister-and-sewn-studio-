@@ -57,7 +57,7 @@ export default function Today() {
       <h1 className="question">What are you <span className="hl">sourcing</span> today?</h1>
       <form className="askline" onSubmit={(e) => { e.preventDefault(); nav(`/ask?q=${encodeURIComponent(q)}`) }}>
         <label htmlFor="tq" style={{ position: 'absolute', left: -9999 }}>Describe what you are sourcing</label>
-        <input id="tq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Linen for a dining room, rust and indigo…" />
+        <input id="tq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add notes, photos or a voice memo" />
         <button className="pri" style={{ flex: 'none' }}>Ask</button>
       </form>
 
