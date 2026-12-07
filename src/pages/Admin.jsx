@@ -34,13 +34,13 @@ export default function Admin() {
 
   async function loadGaps() {
     const [{ data: p }, { data: l }, { data: pt }] = await Promise.all([
-      supabase.from('products').select('title, width_in, repeat, scale, ground, type').in('type', ['Fabric', 'Wallpaper']),
+      supabase.from('products').select('title, width_in, width_text, repeat, scale, ground, type').in('type', ['Fabric', 'Wallpaper']),
       supabase.from('exchange_lots').select('title, yards, piece_size, status'),
       supabase.from('partners').select('*'),
     ])
     setPartners(pt || [])
     setGaps({
-      width: (p || []).filter((r) => !r.width_in).length, repeat: (p || []).filter((r) => !r.repeat).length,
+      width: (p || []).filter((r) => !r.width_in && !r.width_text).length, repeat: (p || []).filter((r) => !r.repeat).length,
       scale: (p || []).filter((r) => !r.scale).length, content: (p || []).filter((r) => !r.ground).length,
       yards: (l || []).filter((r) => !r.yards && !r.piece_size).length, check: (l || []).filter((r) => r.status === 'check').length,
       total: (p || []).length,
@@ -93,7 +93,7 @@ export default function Admin() {
 
       <p className="lbl">Data to fill in</p>
       {gaps && <div className="panel">
-        <div className="task"><span className="dot" /><span>{gaps.width} of {gaps.total} fabrics and wallpapers have no width (calculators need it)</span></div>
+        <div className="task"><span className="dot" /><span>{gaps.width} of {gaps.total} fabrics and wallpapers have no width</span></div>
         <div className="task"><span className="dot" /><span>{gaps.repeat} have no repeat, {gaps.scale} have no scale, {gaps.content} have no content</span></div>
         <div className="task"><span className="dot" /><span>{gaps.yards} Exchange pieces have no yardage or piece size; {gaps.check} need a stock check</span></div>
       </div>}

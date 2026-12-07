@@ -60,7 +60,9 @@ const num = (v: unknown) => (v == null || v === '' || isNaN(Number(v)) ? null : 
 // All Sister & Sewn catalog fabrics are 54 inches wide (stated by Sister & Sewn); pattern scale varies and is its own field.
 // Not Trade Exchange pieces (other houses), and a width set on the product itself always wins.
 const HOUSE_WIDTH_IN = Number(Deno.env.get('HOUSE_PRINT_WIDTH_IN') || 54)
-// Haines Classic Collection is printed in London at 132 to 140 cm depending on the design, so it is not included.
+// Haines Classic Collection is printed in London at 132 to 140 cm depending on the design (stated by Sister & Sewn), shown as that range.
+const HAINES_WIDTH = '132 to 140 cm'
+const isHaines = (maker: unknown) => /haines/i.test(String(maker ?? ''))
 const housePrinted = (type: unknown, maker: unknown, _title: unknown) => type === 'Fabric' && !/haines/i.test(String(maker ?? ''))
 const inches = (v: unknown) => { const m = String(v ?? '').match(/(\d+(?:\.\d+)?)\s*(?:in\b|inch|inches|"|″)/i); return m ? Number(m[1]) : null }
 
@@ -103,6 +105,9 @@ function mapProduct(p: P) {
       sold_by_the_yard: mf.sold_by_the_yard === 'true',
       width_in: num(mf.width) ?? num(mf.fabric_width) ?? inches(mf.wallpaper_roll_width)
         ?? (housePrinted(p.productType, txt(mf.maker) || txt(p.vendor), p.title) ? HOUSE_WIDTH_IN : null),
+      width_text: txt(mf.width) || txt(mf.fabric_width) || txt(mf.wallpaper_roll_width)
+        || (p.productType === 'Fabric' && isHaines(txt(mf.maker) || txt(p.vendor)) ? HAINES_WIDTH : null)
+        || (housePrinted(p.productType, txt(mf.maker) || txt(p.vendor), p.title) ? `${HOUSE_WIDTH_IN} in` : null),
       sample_price: sample ? num(sample.price) : null, sku: txt(main.sku),
     },
     active: p.status === 'ACTIVE',
