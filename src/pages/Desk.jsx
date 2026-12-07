@@ -5,7 +5,7 @@ import { fmtDate } from '../lib/util.js'
 
 // Staff only. AI drafts, a person approves. Nothing reaches a designer until "Approve and send".
 function Request({ r, name, onDone }) {
-  const { items, addItems } = useStudio()
+  const { items, addItems, profile } = useStudio()
   const [reply, setReply] = useState(r.reply || '')
   const [options, setOptions] = useState(r.option_ids || [])
   const [state, setState] = useState('')
@@ -21,6 +21,7 @@ function Request({ r, name, onDone }) {
     if (!reply.trim()) { setState('Write a reply first.'); return }
     const { error } = await supabase.from('sourcing_requests').update({
       reply: reply.trim(), option_ids: options, status: 'options_sent', replied_at: new Date().toISOString(), seen_by_designer: false,
+      replied_by_name: (profile?.full_name || '').split(' ')[0] || 'Sister & Sewn',
     }).eq('id', r.id)
     setState(error ? 'That did not send.' : 'Sent.'); if (!error) onDone()
   }

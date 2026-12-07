@@ -9,12 +9,13 @@ A sourcing companion for interior designers. See `CLAUDE.md` for the product rul
 - Ask the Desk: describe a need or add a photo; the AI searches only the catalog and the Exchange and explains each pick from that record's facts. Hand any search to the Desk.
 - Projects: save items, install dates, notes (with voice dictation where the browser supports it), client view with no pricing, copy spec as CSV.
 - Exchange: search, yardage filter, holds with the rules in `CLAUDE.md`.
+- Makers: each maker's place, people and story from their Shopify collection, with their designs.
 - Desk (staff): every request, AI draft, edit, approve and send.
 - Admin (staff): import the CSVs in `seed/`, see data gaps.
 
 ## Set up (about 30 minutes)
 
-1. **Supabase:** create a project at supabase.com. In SQL Editor, run `supabase/migrations/0001_init.sql`.
+1. **Supabase:** create a project at supabase.com. In SQL Editor, run `supabase/migrations/0001_init.sql`, then `0002_makers_stories.sql` (makers and stories pulled from the Shopify store).
 2. **Auth:** Authentication > URL Configuration: set Site URL to your app's address (for local work, `http://localhost:5173`).
 3. **AI Desk:** install the Supabase CLI, then:
    ```

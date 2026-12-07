@@ -25,7 +25,8 @@ Stack: React + Vite (plain JavaScript), Supabase (Postgres, Auth, Storage, Edge 
 
 ## Layout
 
-- `src/pages/` one file per screen: Today, Ask, Projects, Exchange, Desk (staff), Admin (staff), SignIn.
+- `src/pages/` one file per screen: Today, Ask, Projects, Exchange, Makers, Desk (staff), Admin (staff), SignIn, ClientView.
+- Editorial content (makers, stories) comes from the Shopify store's collections and Journal. Use her words; do not write new maker biographies.
 - `src/components/` shared pieces (ProductCard, Swatch, Nav).
 - `supabase/migrations/` schema and row-level security. Every table has RLS on.
 - `supabase/functions/desk-search/` the AI search used by Ask and the Desk.

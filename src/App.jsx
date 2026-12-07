@@ -9,6 +9,7 @@ import Exchange from './pages/Exchange.jsx'
 import Desk from './pages/Desk.jsx'
 import Admin from './pages/Admin.jsx'
 import ClientView from './pages/ClientView.jsx'
+import Makers from './pages/Makers.jsx'
 
 const Ctx = createContext(null)
 export const useStudio = () => useContext(Ctx)
@@ -111,7 +112,8 @@ export default function App() {
       <header className="top">
         <NavLink to="/" className="brand">Sister &amp; Sewn<small>STUDIO</small></NavLink>
         <span className="row" style={{ alignItems: 'center' }}>
-          {staff && <NavLink to="/admin" className="note">Admin</NavLink>}
+          {staff && <NavLink to="/desk" className="quiet">Desk</NavLink>}
+          {staff && <NavLink to="/admin" className="quiet">Admin</NavLink>}
           <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button>
         </span>
       </header>
@@ -121,6 +123,7 @@ export default function App() {
         <Route path="/ask" element={<Ask />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/exchange" element={<Exchange />} />
+        <Route path="/makers" element={<Makers />} />
         <Route path="/desk" element={staff ? <Desk /> : <Navigate to="/" />} />
         <Route path="/admin" element={staff ? <Admin /> : <Navigate to="/" />} />
         <Route path="*" element={<Navigate to="/" />} />
@@ -130,7 +133,7 @@ export default function App() {
         <NavLink to="/ask">Ask</NavLink>
         <NavLink to="/projects">Projects</NavLink>
         <NavLink to="/exchange">Exchange</NavLink>
-        {staff && <NavLink to="/desk">Desk</NavLink>}
+        <NavLink to="/makers">Makers</NavLink>
       </nav>
     </Ctx.Provider>
   )
