@@ -11,6 +11,7 @@ import Admin from './pages/Admin.jsx'
 import ClientView from './pages/ClientView.jsx'
 import Makers from './pages/Makers.jsx'
 import Collections from './pages/Collections.jsx'
+import Pillows from './pages/Pillows.jsx'
 
 const Ctx = createContext(null)
 export const useStudio = () => useContext(Ctx)
@@ -134,8 +135,9 @@ export default function App() {
         <Route path="/" element={<Today />} />
         <Route path="/ask" element={<Ask />} />
         <Route path="/projects" element={<Projects />} />
-        <Route path="/ready" element={<Exchange />} />
-        <Route path="/exchange" element={<Navigate to="/ready?v=remnants" replace />} />
+        <Route path="/exchange" element={<Exchange />} />
+        <Route path="/pillows" element={<Pillows />} />
+        <Route path="/ready" element={<Navigate to="/exchange" replace />} />
         <Route path="/collections" element={<Collections />} />
         <Route path="/makers" element={<Makers />} />
         <Route path="/desk" element={staff ? <Desk /> : <Navigate to="/" />} />
@@ -146,7 +148,8 @@ export default function App() {
         <NavLink to="/" end>Today</NavLink>
         <NavLink to="/ask">Ask</NavLink>
         <NavLink to="/collections">Collections</NavLink>
-        <NavLink to="/ready"><span className="long">Ready to ship</span><span className="short">Ready</span></NavLink>
+        <NavLink to="/exchange">Exchange</NavLink>
+        <NavLink to="/pillows">Pillows</NavLink>
         <NavLink to="/projects">Projects</NavLink>
       </nav>
     </Ctx.Provider>

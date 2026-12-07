@@ -165,3 +165,4 @@ nav.tabs .short { display: none }
   .acts button.link, .acts a { font-size: 10.5px; letter-spacing: .1em; min-height: 30px }
   .card .meta { font-size: 13.5px; line-height: 1.45 }
 }
+@media (max-width: 600px) { nav.tabs a { font-size: 9.5px; letter-spacing: .02em; padding-left: 0; padding-right: 0 } }

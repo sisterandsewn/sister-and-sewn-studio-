@@ -26,7 +26,7 @@ Stack: React + Vite (plain JavaScript), Supabase (Postgres, Auth, Storage, Edge 
 
 ## Layout
 
-- `src/pages/` one file per screen: Today, Ask, Collections (fabric and wallpaper from the collections and makers), Exchange (shown as Ready to ship: pillows, and Trade Exchange remnants of fabric, wallpaper and trim), Projects, Makers, Desk (staff), Admin (staff), SignIn, ClientView.
+- `src/pages/` one file per screen: Today, Ask, Collections (fabric and wallpaper from the collections and makers), Exchange (the Trade Exchange: remnants of fabric, wallpaper and trim), Pillows (ready-to-ship pillows, kept separate from the Exchange), Projects, Makers, Desk (staff), Admin (staff), SignIn, ClientView.
 - Ready-to-ship pillows are sewn by a hired seamstress: never label them as sewn by the sisters. "Sewn in house" is fine. Pillows cannot be held; designers can request a quote for more. The Studio catalog holds only Fabric and Wallpaper product types; inserts, add-ons and services are not shown.
 - Editorial content (makers, stories) comes from the Shopify store's collections and Journal. Use her words; do not write new maker biographies.
 - `src/components/` shared pieces (ProductCard, Swatch, Nav).
