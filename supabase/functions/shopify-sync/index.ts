@@ -57,6 +57,11 @@ const FIELDS = `
 type P = Record<string, any>
 const txt = (v: unknown) => (v == null || String(v).trim() === '' ? null : String(v).trim())
 const num = (v: unknown) => (v == null || v === '' || isNaN(Number(v)) ? null : Number(v))
+// Sister & Sewn prints its fabrics at 54 inches wide (stated by Sister & Sewn). Applies only to our own printed
+// fabrics ("× Sister & Sewn" makers), never ribbons or trims, and a width set on the product itself always wins.
+const HOUSE_WIDTH_IN = Number(Deno.env.get('HOUSE_PRINT_WIDTH_IN') || 54)
+const housePrinted = (type: unknown, maker: unknown, title: unknown) =>
+  type === 'Fabric' && /×\s*Sister & Sewn/.test(String(maker ?? '')) && !/ribbon|trim/i.test(String(title ?? ''))
 const inches = (v: unknown) => { const m = String(v ?? '').match(/(\d+(?:\.\d+)?)\s*(?:in\b|inch|inches|"|″)/i); return m ? Number(m[1]) : null }
 
 function mapProduct(p: P) {
@@ -95,7 +100,9 @@ function mapProduct(p: P) {
       ...base, id: 'p' + p.legacyResourceId, title: String(p.title).replace(/\s*-\s*(Fabric|Wallpaper)$/, ''),
       maker: txt(mf.maker) || txt(p.vendor), repeat_type: txt(mf.repeat_type), ground: txt(mf.fabric_ground),
       content: txt(mf.fabric_ground), lead_time: txt(mf.lead_time),
-      sold_by_the_yard: mf.sold_by_the_yard === 'true', width_in: inches(mf.wallpaper_roll_width),
+      sold_by_the_yard: mf.sold_by_the_yard === 'true',
+      width_in: num(mf.width) ?? num(mf.fabric_width) ?? inches(mf.wallpaper_roll_width)
+        ?? (housePrinted(p.productType, txt(mf.maker) || txt(p.vendor), p.title) ? HOUSE_WIDTH_IN : null),
       sample_price: sample ? num(sample.price) : null, sku: txt(main.sku),
     },
     active: p.status === 'ACTIVE',

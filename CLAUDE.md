@@ -6,7 +6,7 @@ Stack: React + Vite (plain JavaScript), Supabase (Postgres, Auth, Storage, Edge 
 
 ## Non-negotiable rules
 
-1. **Never invent product data.** Every product fact on screen (price, width, repeat, content, lead time, yardage, stock) comes from the database. Empty fields show "Not provided". The AI may only refer to records returned by the search tool, and the server checks every id before returning it.
+1. **Never invent product data.** Every product fact on screen (price, width, repeat, content, lead time, yardage, stock) comes from the database. Empty fields show "Not provided". House fact from Sister & Sewn: our own printed fabrics ("× Sister & Sewn" makers, not ribbons or trims) are 54 inches wide unless the product says otherwise. The AI may only refer to records returned by the search tool, and the server checks every id before returning it.
 2. **Availability is labelled.** Catalog items: "Made to order · lead time". Exchange pieces: measured yardage. Partner items: "Listed by [partner], checked [date]".
 3. **Trade pricing.** 20% off Sister & Sewn fabric and wallpaper; 10% off all Trade Exchange fabric and items (already deeply discounted). Partner items carry no trade discount. Until Shopify sign-in is built, show "Trade price on sign-in" and never calculate a trade price in the app.
 4. **Client view never receives trade prices, SKUs, supplier or partner names, or partner links.** Build it from an allow-list of fields, not by hiding fields with CSS.
