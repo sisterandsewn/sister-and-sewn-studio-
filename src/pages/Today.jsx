@@ -102,7 +102,7 @@ export default function Today() {
         <div>
           <p className="tw" style={{ margin: 0 }}>Catalogued this week</p>
           <h2 style={{ marginTop: 6 }}>New on the Trade Exchange</h2>
-          <p className="lede" style={{ marginTop: 10 }}>Beautiful textiles deserve to be used. Each piece is measured by our team, and trade can hold one for 48 hours.</p>
+          <p className="lede" style={{ marginTop: 10 }}>Beautiful textiles deserve to be used. Each piece is measured by our team, and trade can hold one for 3 business days.</p>
           <Link className="quiet" to="/exchange">See all {all.filter((r) => r.src === 'exchange').length} pieces</Link>
         </div>
         <div className="rail">{ex.map((r) => <div className="rail-item" key={r.id}><ProductCard item={r} /></div>)}</div>

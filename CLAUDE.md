@@ -11,7 +11,7 @@ Stack: React + Vite (plain JavaScript), Supabase (Postgres, Auth, Storage, Edge 
 3. **Trade pricing.** 20% off Sister & Sewn fabric and wallpaper; 10% off all Trade Exchange fabric and items (already deeply discounted). Partner items carry no trade discount. Until Shopify sign-in is built, show "Trade price on sign-in" and never calculate a trade price in the app.
 4. **Client view never receives trade prices, SKUs, supplier or partner names, or partner links.** Build it from an allow-list of fields, not by hiding fields with CSS.
 5. **Recirculation partners (beta, goodwill):** Haines Collection (Shopify product feed) and Fabricland Folly by Katharine Hable (two eBay shops: FabriclandFolly, FoundtheBestFabric). Not Sister & Sewn SKUs, no commission, link out to the partner to buy. ffolle is a signed maker, not a partner.
-6. **Holds:** Exchange pieces only, trade members only. 48 hours standard; 5 business days when a swatch is requested; one 24-hour extension approved by staff; at most 3 active holds per designer. Partner pieces cannot be held.
+6. **Holds:** Exchange pieces only, trade members only. 3 business days (ending 5 pm Central), no renewals; at most 3 active holds per designer. Partner pieces cannot be held. No swatch holds: a designer can ask the Desk about a sample. Not every piece can be sampled, but staff can often arrange one.
 7. **The Desk:** AI drafts, staff approve. Nothing reaches a designer without approval.
 8. Secrets (Anthropic key, Supabase service key) live only in Supabase Edge Function secrets. Never in client code or the repo.
 9. Do not modify the live Shopify store from this project without explicit approval.

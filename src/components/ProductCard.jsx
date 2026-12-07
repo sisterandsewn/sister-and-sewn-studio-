@@ -5,7 +5,7 @@ import { fmtDate, money } from '../lib/util.js'
 
 // One product, Exchange piece or partner item. Every fact comes from the record.
 export default function ProductCard({ item, why, projectId, clientMode, onRemove }) {
-  const { holds, session, saveToProject, placeHold, releaseHold } = useStudio()
+  const { holds, session, saveToProject, placeHold, askSample, releaseHold } = useStudio()
   const [msg, setMsg] = useState('')
   const src = item.src
   const hold = holds[item.id]
@@ -21,7 +21,8 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
   ].filter(Boolean).join(' · ')
 
   async function save() { setMsg(await saveToProject(item.id, projectId) ? 'Saved' : 'Could not save') }
-  async function hold48(reason) { const e = await placeHold(item.id, reason); setMsg(e || '') }
+  async function holdIt() { const e = await placeHold(item.id); setMsg(e || '') }
+  async function sample() { setMsg(await askSample(item)) }
 
   return (
     <article className="card">
@@ -47,9 +48,9 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
         <div className="acts">
           {onRemove ? <button className="link" onClick={onRemove}>Remove</button> : <button className="link" onClick={save}>Save</button>}
           {src === 'exchange' && !held && !onRemove && <>
-            <button className="link" onClick={() => hold48('standard')}>Hold 48 hours</button>
-            <button className="link" onClick={() => hold48('swatch')}>Hold with swatch</button>
+            <button className="link" onClick={holdIt}>Hold 3 business days</button>
           </>}
+          {src === 'exchange' && !onRemove && <button className="link" onClick={sample}>Ask about a sample</button>}
           {mine && <button className="link" onClick={() => releaseHold(item.id)}>Release</button>}
           {(item.product_url || item.listing_url)?.startsWith('https://') &&
             <a href={item.product_url || item.listing_url} target="_blank" rel="noreferrer">{src === 'partner' ? `View at ${item.partner_name}` : 'View'}</a>}
