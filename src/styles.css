@@ -166,3 +166,15 @@ nav.tabs .short { display: none }
   .card .meta { font-size: 13.5px; line-height: 1.45 }
 }
 @media (max-width: 600px) { nav.tabs a { font-size: 9.5px; letter-spacing: .02em; padding-left: 0; padding-right: 0 } }
+
+/* ---------- prices ---------- */
+.price { margin-top: 8px; line-height: 1.35 }
+.price .trade { font-size: 16px; font-weight: 500; color: var(--ox) }
+.price .trade span { font-size: 11px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin-left: 4px }
+.price .retail { font-size: 13.5px; color: var(--soft) }
+.pricemode select { min-height: 32px; padding: 0 22px 0 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--rule); background-color: transparent; color: var(--ox); width: auto }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+@media (max-width: 600px) {
+  .pricemode select { font-size: 9.5px; letter-spacing: .04em; padding: 0 16px 0 6px; max-width: 108px }
+  .price .trade { font-size: 14.5px }
+}

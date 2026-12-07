@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useStudio } from '../App.jsx'
 import Swatch from './Swatch.jsx'
-import { fmtDate, money } from '../lib/util.js'
+import { fmtDate, money, tradeTerms, priceUnit } from '../lib/util.js'
 
 // "Tequila: raspberry red and saffron on butter yellow" lines become "Tequila · Kingfisher · ..."; a single colourway shows its colours.
 function colourLine(text) {
@@ -10,9 +10,26 @@ function colourLine(text) {
   return lines.map((l) => l.split(':')[0]).join(' · ')
 }
 
+// Retail, and for the trade the trade price. 'retail' mode leaves the trade price off, for showing a client.
+function Price({ item, mode }) {
+  if (item.src === 'partner') {
+    return <div className="meta">{item.price ? `${money(item.price, item.currency || 'USD')} at ${item.partner_name}` : `Price at ${item.partner_name}`}</div>
+  }
+  if (item.price == null || item.price === '') return <div className="meta">Price not provided</div>
+  const unit = priceUnit(item)
+  const t = tradeTerms(item)
+  return (
+    <div className="price">
+      {mode === 'trade' && t.kind === 'price' && <div className="trade">{money(t.trade)}{unit} <span>trade, {t.pct}% off</span></div>}
+      <div className="retail">{mode === 'trade' ? 'Retail ' : ''}{money(item.price)}{unit}</div>
+      {mode === 'trade' && t.kind === 'quote' && <div className="retail">Trade pricing by quote</div>}
+    </div>
+  )
+}
+
 // One product, Exchange piece or partner item. Every fact comes from the record.
 export default function ProductCard({ item, why, projectId, clientMode, onRemove }) {
-  const { holds, session, saveToProject, placeHold, askDesk, releaseHold } = useStudio()
+  const { holds, session, saveToProject, placeHold, askDesk, releaseHold, priceMode } = useStudio()
   const [msg, setMsg] = useState('')
   const src = item.src
   const hold = holds[item.id]
@@ -49,13 +66,7 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
         {src === 'exchange' && /(^|; )studio-release-01(;|$)/.test(item.tags || '') && <span className="badge">Studio Release sale</span>}
         {held && <span className="badge">{mine ? 'Your hold' : 'Held'} until {fmtDate(hold.ends_at)}</span>}
       </div>
-      {!clientMode && (
-        <div className="meta">
-          {src === 'partner'
-            ? (item.price ? `${money(item.price, item.currency || 'USD')} at ${item.partner_name}` : `Price at ${item.partner_name}`)
-            : item.price ? `${money(item.price)}${src === 'catalog' ? ' per yard' : ''} · trade price on sign-in` : 'Price not provided'}
-        </div>
-      )}
+      {!clientMode && priceMode !== 'hidden' && <Price item={item} mode={priceMode} />}
       {why && <div className="why">{why}</div>}
       {!clientMode && (
         <div className="acts">

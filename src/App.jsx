@@ -112,9 +112,12 @@ export default function App() {
     await supabase.from('holds').delete().eq('lot_id', lotId); await loadHolds()
   }, [loadHolds])
 
+  // Prices: 'trade' (trade and retail), 'retail' (retail only), 'hidden' (none), for showing the screen to a client.
+  const [priceMode, setPriceModeState] = useState(() => { try { return localStorage.getItem('ss-price-mode') || 'trade' } catch { return 'trade' } })
+  const setPriceMode = useCallback((m) => { setPriceModeState(m); try { localStorage.setItem('ss-price-mode', m) } catch { /* private mode */ } }, [])
   const staff = profile && (profile.role === 'staff' || profile.role === 'admin')
-  const value = useMemo(() => ({ session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, askDesk, releaseHold }),
-    [session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, askDesk, releaseHold])
+  const value = useMemo(() => ({ session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, askDesk, releaseHold, priceMode }),
+    [session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, askDesk, releaseHold, priceMode])
 
   if (loc.pathname.startsWith('/c/')) return <Routes><Route path="/c/:token" element={<ClientView />} /></Routes>
   if (!configured) return <div className="center"><div><h1>Almost ready</h1><p className="note">Add the Supabase address and key to the environment settings. See README.md.</p></div></div>
@@ -128,6 +131,14 @@ export default function App() {
       <header className="top">
         <NavLink to="/" className="brand">Sister &amp; Sewn<small>STUDIO</small></NavLink>
         <span className="row" style={{ alignItems: 'center' }}>
+          <label className="pricemode" title="Choose what prices show, for example when a client is looking at your screen">
+            <span className="sr">Prices</span>
+            <select value={priceMode} onChange={(e) => setPriceMode(e.target.value)} aria-label="Prices">
+              <option value="trade">Trade + retail</option>
+              <option value="retail">Retail only</option>
+              <option value="hidden">Hide prices</option>
+            </select>
+          </label>
           {staff && <NavLink to="/desk" className="quiet">Desk</NavLink>}
           {staff && <NavLink to="/admin" className="quiet">Admin</NavLink>}
           <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button>
