@@ -98,7 +98,7 @@ function FabricCalc({ item, rep, onQuote }) {
 
 function WallCalc({ item, rep }) {
   const [f, setF] = useState({ wallFeet: '', heightFeet: '', paperIn: '' })
-  const paperIn = f.paperIn || (item?.width_in ? String(item.width_in) : '')
+  const paperIn = f.paperIn || (item?.width_in ? String(item.width_in) : '28')
   const est = wallpaperEstimate({ wallFeet: f.wallFeet, heightFeet: f.heightFeet, paperIn, rep, halfDrop: isHalfDrop(item) })
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
   return (
@@ -107,12 +107,12 @@ function WallCalc({ item, rep }) {
         <label className="field">Total wall width, ft<input type="number" inputMode="decimal" min="0" value={f.wallFeet} onChange={set('wallFeet')} /></label>
         <label className="field">Wall height, ft<input type="number" inputMode="decimal" min="0" value={f.heightFeet} onChange={set('heightFeet')} /></label>
         <label className="field">Paper width, in<input type="number" inputMode="decimal" min="0" value={paperIn} onChange={set('paperIn')}
-          placeholder={item?.width_in ? '' : 'Not provided'} /></label>
+          /></label>
       </div>
-      <p className="meta">Add the widths of every wall you are papering, and leave doors and windows in: the extra covers matching. {item && !item.width_in ? 'This design’s paper width is not in our records yet, so enter it from the spec sheet or ask the Desk. ' : ''}{rep ? `Each strip is rounded up to the ${fmt(rep)} in repeat${isHalfDrop(item) ? ', plus half a repeat for the half drop' : ''}.` : 'No repeat entered, so strips are cut to the wall height.'}</p>
+      <p className="meta">Add the widths of every wall you are papering, and leave doors and windows in: the extra covers matching. {item?.width_in ? '' : 'Our wallpaper is 28 inches wide; change the paper width for another paper. '}{rep ? `Each strip is rounded up to the ${fmt(rep)} in repeat${isHalfDrop(item) ? ', plus half a repeat for the half drop' : ''}.` : 'No repeat entered, so strips are cut to the wall height.'}</p>
       <Result order={est?.order || 0} unit="linear yards"
         lines={est ? [`${est.strips} strips of ${fmt(est.stripIn)} in`, `${fmt(est.yards)} linear yd before waste`] : []}
-        note={est ? 'Includes 10% for waste and trimming, rounded up to whole linear yards.' : 'Enter the wall width, height and paper width.'} />
+        note={est ? 'Includes 10% for waste and trimming, rounded up to whole linear yards, with our 5-linear-yard minimum.' : 'Enter the wall width and height.'} />
       {est && (item
         ? <OrderBox key={`${item.id}-${est.order}`} item={item} yards={est.order} />
         : <p className="note">Choose a wallpaper above to add this to your cart.</p>)}

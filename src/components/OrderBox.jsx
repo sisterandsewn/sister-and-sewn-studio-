@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { cartUrl, FABRIC_MIN_YARDS } from '../lib/calc.js'
+import { cartUrl, FABRIC_MIN_YARDS, WALLPAPER_MIN_YARDS } from '../lib/calc.js'
 
 const isHaines = (item) => /haines/i.test(String(item.maker || ''))
 
@@ -18,13 +18,14 @@ function CatalogOrder({ item, yards, onQuote }) {
   const colourways = useMemo(() => [...new Set(variants.map((v) => v.colourway).filter(Boolean))], [variants])
   const [colour, setColour] = useState(colourways[0] || '')
   const [kind, setKind] = useState(yards ? 'yard' : 'sample')
-  const [qty, setQty] = useState(Math.max(FABRIC_MIN_YARDS, Number(yards) || FABRIC_MIN_YARDS))
+  const wallMin = item.type === 'Wallpaper' ? WALLPAPER_MIN_YARDS : FABRIC_MIN_YARDS
+  const [qty, setQty] = useState(Math.max(wallMin, Number(yards) || wallMin))
   if (!variants.length) return null
   const pick = (k) => variants.find((v) => v.kind === k && (!colourways.length || v.colourway === colour))
   const sample = pick('sample'), yard = pick('yard')
   const quote = isHaines(item)
   const wall = item.type === 'Wallpaper'
-  const min = wall ? 1 : FABRIC_MIN_YARDS
+  const min = wall ? WALLPAPER_MIN_YARDS : FABRIC_MIN_YARDS
   const unit = wall ? 'linear yd' : 'yd'
   const n = Math.max(min, Math.round(Number(qty) || min))
   const v = kind === 'sample' ? sample : yard
@@ -47,7 +48,7 @@ function CatalogOrder({ item, yards, onQuote }) {
             <input type="number" inputMode="numeric" min={min} step="1" value={qty} onChange={(e) => setQty(e.target.value)} />
           </label>
           <Link className="quiet" to={`/calculate?item=${encodeURIComponent(item.id)}`}>How much do I need?</Link>
-          {!wall && <p className="order-note">{FABRIC_MIN_YARDS}-yard minimum. Your trade price applies at checkout.</p>}
+          <p className="order-note">{min}-{wall ? 'linear-yard' : 'yard'} minimum. Your trade price applies at checkout.</p>
         </div>
       )}
       {kind === 'yard' && quote

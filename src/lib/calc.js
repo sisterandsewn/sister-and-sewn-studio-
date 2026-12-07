@@ -3,6 +3,7 @@
 
 export const STORE = 'https://sisterandsewn.com'
 export const FABRIC_MIN_YARDS = 2
+export const WALLPAPER_MIN_YARDS = 5
 
 // The website cart: adds one variant and opens the cart. Trade pricing and free trade samples apply at checkout.
 export const cartUrl = (variantId, qty = 1) => `${STORE}/cart/add?id=${encodeURIComponent(variantId)}&quantity=${Math.max(1, Math.round(qty))}`
@@ -81,5 +82,5 @@ export function wallpaperEstimate({ wallFeet, heightFeet, paperIn, rep, halfDrop
   let strip = roundUpTo(H * 12 + 4, rep || 0)
   if (halfDrop && rep) strip += rep / 2
   const yards = (strips * strip) / 36
-  return { strips, stripIn: strip, yards, order: Math.ceil(yards * 1.1) }
+  return { strips, stripIn: strip, yards, order: Math.max(WALLPAPER_MIN_YARDS, Math.ceil(yards * 1.1)) }
 }

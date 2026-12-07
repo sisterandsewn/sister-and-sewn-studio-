@@ -64,6 +64,9 @@ const HOUSE_WIDTH_IN = Number(Deno.env.get('HOUSE_PRINT_WIDTH_IN') || 54)
 const HAINES_WIDTH = '132 to 140 cm'
 const isHaines = (maker: unknown) => /haines/i.test(String(maker ?? ''))
 const housePrinted = (type: unknown, maker: unknown, _title: unknown) => type === 'Fabric' && !/haines/i.test(String(maker ?? ''))
+// Sister & Sewn wallpaper is 28 inches wide (stated by Sister & Sewn), unless the product says otherwise. Not Haines Collection.
+const HOUSE_WALLPAPER_IN = Number(Deno.env.get('HOUSE_WALLPAPER_WIDTH_IN') || 28)
+const houseWallpaper = (type: unknown, maker: unknown) => type === 'Wallpaper' && !/haines/i.test(String(maker ?? ''))
 const inches = (v: unknown) => { const m = String(v ?? '').match(/(\d+(?:\.\d+)?)\s*(?:in\b|inch|inches|"|″)/i); return m ? Number(m[1]) : null }
 
 function mapProduct(p: P) {
@@ -117,10 +120,12 @@ function mapProduct(p: P) {
       content: txt(mf.fabric_ground), lead_time: txt(mf.lead_time),
       sold_by_the_yard: mf.sold_by_the_yard === 'true',
       width_in: num(mf.width) ?? num(mf.fabric_width) ?? inches(mf.wallpaper_roll_width)
-        ?? (housePrinted(p.productType, txt(mf.maker) || txt(p.vendor), p.title) ? HOUSE_WIDTH_IN : null),
+        ?? (housePrinted(p.productType, txt(mf.maker) || txt(p.vendor), p.title) ? HOUSE_WIDTH_IN : null)
+        ?? (houseWallpaper(p.productType, txt(mf.maker) || txt(p.vendor)) ? HOUSE_WALLPAPER_IN : null),
       width_text: txt(mf.width) || txt(mf.fabric_width) || txt(mf.wallpaper_roll_width)
         || (p.productType === 'Fabric' && isHaines(txt(mf.maker) || txt(p.vendor)) ? HAINES_WIDTH : null)
-        || (housePrinted(p.productType, txt(mf.maker) || txt(p.vendor), p.title) ? `${HOUSE_WIDTH_IN} in` : null),
+        || (housePrinted(p.productType, txt(mf.maker) || txt(p.vendor), p.title) ? `${HOUSE_WIDTH_IN} in` : null)
+        || (houseWallpaper(p.productType, txt(mf.maker) || txt(p.vendor)) ? `${HOUSE_WALLPAPER_IN} in` : null),
       sample_price: sample ? num(sample.price) : null, sku: txt(main.sku),
       // Each colourway's sample and by-the-yard options, so the Studio can add the right one to the website cart.
       variants: variants.filter((v) => v.legacyResourceId).map((v) => {
