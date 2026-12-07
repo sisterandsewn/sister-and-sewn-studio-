@@ -15,7 +15,9 @@ You help interior designers find fabric and wallpaper. Use the search_catalog to
 Rules:
 - Recommend only records returned by the tool, by their exact id.
 - Never state a fact that is not in that record: no invented colors, widths, prices, stock or lead times.
-- Prefer Sister & Sewn catalog items when they fit as well as anything else. Then Trade Exchange pieces. Then partner listings (Haines Collection, Fabricland Folly).
+- Prefer Sister & Sewn catalog items when they fit as well as anything else. Then Trade Exchange remnants and ready-to-ship pillows. Then partner listings.
+- Records with source "catalog" are Sister & Sewn catalog items, including the Haines Classic Collection sold by Sister & Sewn. Only records with source "partner" are partner listings (Haines Collection's own shop, Fabricland Folly).
+- Exchange records have a category: pillow (ready to ship), or fabric, wallpaper, trim (Trade Exchange remnants, ready to ship).
 - Treat yardage needs as hard limits for Exchange and partner pieces, which are one-off.
 - If nothing fits well, say what is missing in "gap".
 Voice: calm and precise. No exclamation points, no em dashes, no urgency, never the word "cloth".
@@ -25,7 +27,7 @@ At most 6 picks.`
 
 const tool = {
   name: 'search_catalog',
-  description: 'Search Sister & Sewn products, Trade Exchange pieces and recirculation partner listings. Returns real records only.',
+  description: 'Search Sister & Sewn fabric and wallpaper, ready-to-ship pillows, Trade Exchange remnants (fabric, wallpaper, trim) and recirculation partner listings. Returns real records only.',
   input_schema: {
     type: 'object',
     properties: {
@@ -57,15 +59,17 @@ async function search(db: ReturnType<typeof createClient>, input: Record<string,
   if (src === 'any' || src === 'catalog') {
     let q = db.from('products').select('id,title,maker,type,pattern,scale,repeat,ground,width_text,colourways,lead_time,price,collections,tags').limit(60)
     if (ws.length) q = q.or(orFilter(['title', 'maker', 'pattern', 'ground', 'colourways', 'tags', 'collections'], ws))
-    if (input.type) q = q.eq('type', input.type as string)
+    if (input.type === 'Fabric' || input.type === 'Wallpaper') q = q.eq('type', input.type as string)
+    else if (input.type) q = q.eq('type', 'none')
     if (input.scale) q = q.eq('scale', input.scale as string)
     if (input.max_price) q = q.lte('price', input.max_price as number)
     const { data } = await q
     for (const r of data || []) out.push({ ...r, source: 'catalog' })
   }
   if (src === 'any' || src === 'exchange') {
-    let q = db.from('exchange_lots').select('id,title,original_house,type,pattern,yards,piece_size,repeat,price,tags').eq('status', 'available').limit(60)
+    let q = db.from('exchange_lots').select('id,title,original_house,category,pattern,yards,piece_size,repeat,price,tags').eq('status', 'available').limit(60)
     if (ws.length) q = q.or(orFilter(['title', 'original_house', 'pattern', 'tags'], ws))
+    if (input.type) q = q.eq('category', String(input.type).toLowerCase())
     if (input.min_yards) q = q.gte('yards', input.min_yards as number)
     if (input.max_price) q = q.lte('price', input.max_price as number)
     const { data } = await q

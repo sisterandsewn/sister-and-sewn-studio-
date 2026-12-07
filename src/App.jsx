@@ -10,6 +10,7 @@ import Desk from './pages/Desk.jsx'
 import Admin from './pages/Admin.jsx'
 import ClientView from './pages/ClientView.jsx'
 import Makers from './pages/Makers.jsx'
+import Collections from './pages/Collections.jsx'
 
 const Ctx = createContext(null)
 export const useStudio = () => useContext(Ctx)
@@ -96,11 +97,12 @@ export default function App() {
 
   // Sample and extra-yardage inquiries go to the Desk like any other request.
   const askDesk = useCallback(async (item, kind) => {
-    const brief = kind === 'yardage' ? `Quote for additional yardage: ${item.title}` : `Sample inquiry: ${item.title}`
+    const brief = kind === 'yardage' ? `Quote for more: ${item.title}` : kind === 'pillow' ? `Pillow quote: ${item.title}` : `Sample inquiry: ${item.title}`
     const { error: e } = await supabase.from('sourcing_requests').insert({ brief, shown_ids: [item.id] })
     if (e) return 'That did not send. Try again in a moment.'
+    if (kind === 'pillow') return 'Sent to the Desk. We will let you know what we can make and the price.'
     return kind === 'yardage'
-      ? 'Sent to the Desk. More of this pattern may be available, though not always, as some are discontinued. We will let you know what we can find.'
+      ? 'Sent to the Desk. More of this may be available, though not always, as some are discontinued. We will let you know what we can find.'
       : 'Sent to the Desk. Not every piece can be sampled, but we can often arrange one.'
   }, [])
 
@@ -132,7 +134,9 @@ export default function App() {
         <Route path="/" element={<Today />} />
         <Route path="/ask" element={<Ask />} />
         <Route path="/projects" element={<Projects />} />
-        <Route path="/exchange" element={<Exchange />} />
+        <Route path="/ready" element={<Exchange />} />
+        <Route path="/exchange" element={<Navigate to="/ready?v=remnants" replace />} />
+        <Route path="/collections" element={<Collections />} />
         <Route path="/makers" element={<Makers />} />
         <Route path="/desk" element={staff ? <Desk /> : <Navigate to="/" />} />
         <Route path="/admin" element={staff ? <Admin /> : <Navigate to="/" />} />
@@ -141,9 +145,9 @@ export default function App() {
       <nav className="tabs">
         <NavLink to="/" end>Today</NavLink>
         <NavLink to="/ask">Ask</NavLink>
+        <NavLink to="/collections">Collections</NavLink>
+        <NavLink to="/ready">Ready to ship</NavLink>
         <NavLink to="/projects">Projects</NavLink>
-        <NavLink to="/exchange">Exchange</NavLink>
-        <NavLink to="/makers">Makers</NavLink>
       </nav>
     </Ctx.Provider>
   )

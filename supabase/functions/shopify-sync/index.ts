@@ -73,7 +73,14 @@ function mapProduct(p: P) {
   const variants: P[] = p.variants?.nodes || []
   const sample = variants.find((v) => /sample|memo/i.test(v.title))
   const main = variants.find((v) => v !== sample) || variants[0] || {}
-  const exchange = tags.some((t) => t.toUpperCase() === 'TRADE') || collections.includes('The Trade Exchange')
+  const type = txt(p.productType) || ''
+  // Ready-to-ship pillows: their own group, whatever else they are tagged. Inserts and sewing add-ons are not shown.
+  const pillow = type === 'Pillow' || /^\d+\s*x\s*\d+/i.test(type) || collections.includes('Ready-to-Ship Pillows')
+  const exchange = pillow || tags.some((t) => t.toUpperCase() === 'TRADE') || collections.includes('The Trade Exchange')
+  const category = pillow ? 'pillow'
+    : type === 'Wallpaper' ? 'wallpaper'
+    : type === 'Trim' || tags.some((t) => /^trim$/i.test(t)) ? 'trim'
+    : type === '' || type === 'Fabric' ? 'fabric' : 'other'
   const base = {
     shopify_product_id: String(p.legacyResourceId), handle: p.handle,
     type: txt(p.productType), pattern: txt(mf.pattern), scale: txt(mf.scale),
@@ -84,18 +91,22 @@ function mapProduct(p: P) {
   }
   if (exchange) {
     const house = p.title.includes(' · ') ? p.title.split(' · ')[0].trim() : null
-    const size = p.title.match(/\d+(?:\.\d+)?\s*[″"]\s*[×x]\s*\d+(?:\.\d+)?\s*[″"]/)
+    const size = p.title.match(/\d+(?:\.\d+)?\s*[″"”]?\s*[×x]\s*\d+(?:\.\d+)?\s*[″"”]/)
+    const typeSize = type.match(/^(\d+)\s*x\s*(\d+)/i)
     return {
       kind: 'exchange' as const,
       row: {
         ...base, id: 'e' + p.legacyResourceId, title: p.title,
         original_house: house || txt(mf.maker) || txt(p.vendor),
-        yards: num(mf.yardage), piece_size: size ? size[0] : null,
+        category,
+        yards: num(mf.yardage), piece_size: txt(mf.piece_size) || (size ? size[0] : null) || (typeSize ? `${typeSize[1]}″ × ${typeSize[2]}″` : null),
         quantity_available: p.totalInventory ?? null,
         status: p.status === 'ACTIVE' && (p.totalInventory ?? 0) > 0 ? 'available' : 'sold',
       },
     }
   }
+  // The Studio's catalog is fabric and wallpaper from the collections and makers.
+  if (type !== 'Fabric' && type !== 'Wallpaper') return { kind: 'skip' as const, id: String(p.legacyResourceId) }
   return {
     kind: 'catalog' as const,
     row: {
@@ -118,6 +129,7 @@ function mapProduct(p: P) {
 // ---------- Saving ----------
 async function saveOne(db: ReturnType<typeof admin>, p: P) {
   const m = mapProduct(p)
+  if (m.kind === 'skip') { await removeOne(db, m.id); return 'removed' }
   if (m.kind === 'exchange') {
     await db.from('products').delete().eq('id', 'p' + p.legacyResourceId)
     const { error } = await db.from('exchange_lots').upsert(m.row, { onConflict: 'id' })

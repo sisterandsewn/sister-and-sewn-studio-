@@ -45,7 +45,7 @@ export default function Today() {
   tasks.sort((a, b) => a[0] - b[0])
 
   const all = Object.values(items)
-  const ex = all.filter((r) => r.src === 'exchange').sort((a, b) => String(b.shopify_product_id).localeCompare(String(a.shopify_product_id))).slice(0, 8)
+  const ex = all.filter((r) => r.src === 'exchange' && r.category !== 'pillow').sort((a, b) => String(b.shopify_product_id).localeCompare(String(a.shopify_product_id))).slice(0, 8)
   const seen = new Set()
   const fc = all.filter((r) => r.src === 'catalog' && /Founding/.test(r.collections || '') && r.type === 'Fabric')
     .filter((r) => !seen.has(r.title) && seen.add(r.title)).slice(0, 3)
@@ -103,7 +103,7 @@ export default function Today() {
           <p className="tw" style={{ margin: 0 }}>Catalogued this week</p>
           <h2 style={{ marginTop: 6 }}>New on the Trade Exchange</h2>
           <p className="lede" style={{ marginTop: 10 }}>Beautiful textiles deserve to be used. Each piece is measured by our team, and trade can hold one for 3 business days.</p>
-          <Link className="quiet" to="/exchange">See all {all.filter((r) => r.src === 'exchange').length} pieces</Link>
+          <Link className="quiet" to="/ready?v=remnants">See all {all.filter((r) => r.src === 'exchange' && r.category !== 'pillow').length} remnants</Link>
         </div>
         <div className="rail">{ex.map((r) => <div className="rail-item" key={r.id}><ProductCard item={r} /></div>)}</div>
       </section>

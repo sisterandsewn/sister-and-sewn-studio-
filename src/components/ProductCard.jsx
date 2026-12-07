@@ -19,7 +19,9 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
   const held = hold && new Date(hold.ends_at) > new Date()
   const mine = held && hold.user_id === session.user.id
 
-  const label = src === 'exchange' ? `Trade Exchange · ${item.maker || ''}`
+  const pillow = src === 'exchange' && item.category === 'pillow'
+  const label = pillow ? 'Ready to ship · Pillow'
+    : src === 'exchange' ? `Trade Exchange · ${item.maker || ''}`
     : src === 'partner' ? `Listed by ${item.partner_name}` : item.maker
   const details = [
     src === 'catalog' && item.ground,
@@ -41,7 +43,8 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
       {src === 'catalog' && item.colourways && <div className="meta">{colourLine(item.colourways)}</div>}
       <div>
         {src === 'catalog' && item.lead_time && !clientMode && <span className="badge">Made to order · {item.lead_time}</span>}
-        {src === 'exchange' && <span className="badge ok">{item.yards ? `${item.yards} yd` : item.piece_size || 'One piece'}</span>}
+        {pillow && <span className="badge ok">{item.piece_size || 'Size not provided'}</span>}
+        {src === 'exchange' && !pillow && <span className="badge ok">{item.yards ? `${item.yards} yd` : item.piece_size || 'One piece'}</span>}
         {src === 'partner' && <span className="badge">Checked {fmtDate(item.last_checked_at)}</span>}
         {held && <span className="badge">{mine ? 'Your hold' : 'Held'} until {fmtDate(hold.ends_at)}</span>}
       </div>
@@ -56,13 +59,14 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
       {!clientMode && (
         <div className="acts">
           {onRemove ? <button className="link" onClick={onRemove}>Remove</button> : <button className="link" onClick={save}>Save</button>}
-          {src === 'exchange' && !held && !onRemove && <>
+          {src === 'exchange' && !pillow && !held && !onRemove && <>
             <button className="link" onClick={holdIt}>Hold 3 business days</button>
           </>}
-          {src === 'exchange' && !onRemove && <>
+          {src === 'exchange' && !pillow && !onRemove && <>
             <button className="link" onClick={() => ask('sample')}>Ask about a sample</button>
-            <button className="link" onClick={() => ask('yardage')}>Request more yardage</button>
+            <button className="link" onClick={() => ask('yardage')}>Need more? Request a quote</button>
           </>}
+          {pillow && !onRemove && <button className="link" onClick={() => ask('pillow')}>Need more? Request a quote</button>}
           {mine && <button className="link" onClick={() => releaseHold(item.id)}>Release</button>}
           {(item.product_url || item.listing_url)?.startsWith('https://') &&
             <a href={item.product_url || item.listing_url} target="_blank" rel="noreferrer">{src === 'partner' ? `View at ${item.partner_name}` : 'View'}</a>}

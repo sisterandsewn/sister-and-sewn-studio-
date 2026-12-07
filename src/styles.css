@@ -137,3 +137,5 @@ nav.tabs a { font-family: var(--type); letter-spacing: .08em }
 .pcard h2 { font-size: 24px }
 .pcard.open { padding: 18px 20px 22px; cursor: default; margin-bottom: 14px }
 .pcard.open h2 { font-size: clamp(30px, 5vw, 40px) }
+.chips button.on { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+@media (max-width: 480px) { nav.tabs a { font-size: 10.5px; letter-spacing: .04em; padding: 14px 2px 16px } }
