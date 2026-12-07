@@ -62,6 +62,7 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
         {src === 'catalog' && item.lead_time && !clientMode && <span className="badge">Made to order · {item.lead_time}</span>}
         {pillow && <span className="badge ok">{item.piece_size || 'Size not provided'}</span>}
         {src === 'exchange' && !pillow && <span className="badge ok">{item.yards ? `${item.yards} yd` : item.piece_size || 'One piece'}</span>}
+        {src === 'exchange' && !pillow && <span className="badge">Ready to ship · ships same week</span>}
         {src === 'partner' && <span className="badge">Checked {fmtDate(item.last_checked_at)}</span>}
         {src === 'exchange' && /(^|; )studio-release-01(;|$)/.test(item.tags || '') && <span className="badge">Studio Release sale</span>}
         {held && <span className="badge">{mine ? 'Your hold' : 'Held'} until {fmtDate(hold.ends_at)}</span>}
