@@ -94,12 +94,14 @@ export default function App() {
     return e ? e.message : ''
   }, [loadHolds])
 
-  // A sample inquiry goes to the Desk like any other request.
-  const askSample = useCallback(async (item) => {
-    const { error: e } = await supabase.from('sourcing_requests').insert({
-      brief: `Sample inquiry: ${item.title}`, shown_ids: [item.id],
-    })
-    return e ? 'That did not send. Try again in a moment.' : 'Sent to the Desk. Not every piece can be sampled, but we can often arrange one.'
+  // Sample and extra-yardage inquiries go to the Desk like any other request.
+  const askDesk = useCallback(async (item, kind) => {
+    const brief = kind === 'yardage' ? `Quote for additional yardage: ${item.title}` : `Sample inquiry: ${item.title}`
+    const { error: e } = await supabase.from('sourcing_requests').insert({ brief, shown_ids: [item.id] })
+    if (e) return 'That did not send. Try again in a moment.'
+    return kind === 'yardage'
+      ? 'Sent to the Desk. More of this pattern may be available, though not always, as some are discontinued. We will let you know what we can find.'
+      : 'Sent to the Desk. Not every piece can be sampled, but we can often arrange one.'
   }, [])
 
   const releaseHold = useCallback(async (lotId) => {
@@ -107,8 +109,8 @@ export default function App() {
   }, [loadHolds])
 
   const staff = profile && (profile.role === 'staff' || profile.role === 'admin')
-  const value = useMemo(() => ({ session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, askSample, releaseHold }),
-    [session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, askSample, releaseHold])
+  const value = useMemo(() => ({ session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, askDesk, releaseHold }),
+    [session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, askDesk, releaseHold])
 
   if (loc.pathname.startsWith('/c/')) return <Routes><Route path="/c/:token" element={<ClientView />} /></Routes>
   if (!configured) return <div className="center"><div><h1>Almost ready</h1><p className="note">Add the Supabase address and key to the environment settings. See README.md.</p></div></div>

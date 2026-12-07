@@ -5,7 +5,7 @@ import { fmtDate, money } from '../lib/util.js'
 
 // One product, Exchange piece or partner item. Every fact comes from the record.
 export default function ProductCard({ item, why, projectId, clientMode, onRemove }) {
-  const { holds, session, saveToProject, placeHold, askSample, releaseHold } = useStudio()
+  const { holds, session, saveToProject, placeHold, askDesk, releaseHold } = useStudio()
   const [msg, setMsg] = useState('')
   const src = item.src
   const hold = holds[item.id]
@@ -22,7 +22,7 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
 
   async function save() { setMsg(await saveToProject(item.id, projectId) ? 'Saved' : 'Could not save') }
   async function holdIt() { const e = await placeHold(item.id); setMsg(e || '') }
-  async function sample() { setMsg(await askSample(item)) }
+  async function ask(kind) { setMsg(await askDesk(item, kind)) }
 
   return (
     <article className="card">
@@ -50,7 +50,10 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
           {src === 'exchange' && !held && !onRemove && <>
             <button className="link" onClick={holdIt}>Hold 3 business days</button>
           </>}
-          {src === 'exchange' && !onRemove && <button className="link" onClick={sample}>Ask about a sample</button>}
+          {src === 'exchange' && !onRemove && <>
+            <button className="link" onClick={() => ask('sample')}>Ask about a sample</button>
+            <button className="link" onClick={() => ask('yardage')}>Request more yardage</button>
+          </>}
           {mine && <button className="link" onClick={() => releaseHold(item.id)}>Release</button>}
           {(item.product_url || item.listing_url)?.startsWith('https://') &&
             <a href={item.product_url || item.listing_url} target="_blank" rel="noreferrer">{src === 'partner' ? `View at ${item.partner_name}` : 'View'}</a>}
