@@ -39,7 +39,7 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
       <Swatch item={item} />
       <div className="mk">{clientMode ? item.maker || '' : label}</div>
       <h3>{item.title}</h3>
-      {!clientMode && <div className="meta">{details || 'Details not provided'}</div>}
+      {!clientMode && (details || !pillow) && <div className="meta">{details || 'Details not provided'}</div>}
       {src === 'catalog' && item.colourways && <div className="meta">{colourLine(item.colourways)}</div>}
       <div>
         {src === 'catalog' && item.lead_time && !clientMode && <span className="badge">Made to order · {item.lead_time}</span>}
