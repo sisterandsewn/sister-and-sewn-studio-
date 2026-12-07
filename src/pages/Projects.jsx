@@ -6,6 +6,8 @@ import { fmtDate, orderBy } from '../lib/util.js'
 
 const Speech = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
 
+const TINTS = ['light-dark(#EBD9CB,#3A2A22)', 'light-dark(#D6DDCB,#26302A)', 'light-dark(#D3D9E4,#232A36)', 'light-dark(#E8DCC0,#352D1F)']
+
 function Project({ p }) {
   const { items, loadProjects, session } = useStudio()
   const [note, setNote] = useState('')
@@ -46,11 +48,12 @@ function Project({ p }) {
   async function del() { await supabase.from('projects').delete().eq('id', p.id); loadProjects() }
 
   return (
-    <section style={{ marginTop: 48 }}>
+    <div>
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <h2>{p.name}</h2>
-        <span className="note">{p.install_date ? `Install ${fmtDate(p.install_date + 'T12:00')}` : 'No install date'}</span>
+        <span className="tw" style={{ color: 'var(--ox)' }}>{p.install_date ? `Install ${fmtDate(p.install_date + 'T12:00')}` : 'No install date'}</span>
+        <span className="tw" style={{ color: 'var(--soft)' }}>{list.length} saved</span>
       </div>
+      <h2 style={{ marginTop: 6 }}>{p.name}</h2>
       <div className="acts" style={{ marginTop: 14 }}>
         <button className="link" onClick={share}>Share with client, no pricing</button>
         <button className="link" onClick={csv}>Copy spec as CSV</button>
@@ -70,7 +73,7 @@ function Project({ p }) {
         {list.length ? list.map(({ pi, it }) => <ProductCard key={pi.id} item={it} onRemove={() => remove(pi.id)} />)
           : <p className="note">Save pieces here from Ask the Desk or the Trade Exchange.</p>}
       </div>
-    </section>
+    </div>
   )
 }
 
@@ -78,6 +81,7 @@ export default function Projects() {
   const { projects, loadProjects, session } = useStudio()
   const [name, setName] = useState('')
   const [date, setDate] = useState('')
+  const [openId, setOpenId] = useState(null)
 
   async function create(e) {
     e.preventDefault()
@@ -89,12 +93,24 @@ export default function Projects() {
   return (
     <main>
       <h1>Projects</h1>
+      <p className="lede" style={{ marginTop: 6 }}>Each project keeps its own pieces, notes and dates.</p>
       <form onSubmit={create} className="panel row">
         <div style={{ flex: 2 }}><label htmlFor="pn">New project</label><input id="pn" value={name} onChange={(e) => setName(e.target.value)} placeholder="Highland Park dining room" /></div>
         <div style={{ flex: 1 }}><label htmlFor="pd">Install date</label><input id="pd" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
         <button className="pri">Create</button>
       </form>
-      {projects.map((p) => <Project key={p.id} p={p} />)}
+      <div className="stack-cards">
+        {projects.map((p, i) => {
+          const isOpen = (openId || projects[0]?.id) === p.id
+          const bg = TINTS[i % TINTS.length]
+          return isOpen
+            ? <article key={p.id} className="pcard open" style={{ background: bg }}><Project p={p} /></article>
+            : <button key={p.id} className="pcard closed" style={{ background: bg }} onClick={() => setOpenId(p.id)}>
+                <span className="tw" style={{ display: 'block', color: 'var(--soft)' }}>{p.install_date ? `Install ${fmtDate(p.install_date + 'T12:00')}` : 'No install date'}</span>
+                <span className="serif" style={{ fontSize: 22 }}>{p.name}</span>
+              </button>
+        })}
+      </div>
       {!projects.length && <p className="note" style={{ marginTop: 24 }}>No projects yet.</p>}
     </main>
   )

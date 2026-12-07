@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useStudio } from '../App.jsx'
 import { supabase } from '../lib/supabase.js'
 import ProductCard from '../components/ProductCard.jsx'
@@ -11,12 +12,21 @@ const toBase64 = (file) => new Promise((res, rej) => {
 
 export default function Ask() {
   const { items, addItems, projects, session } = useStudio()
-  const [text, setText] = useState('')
+  const [params] = useSearchParams()
+  const [text, setText] = useState(params.get('q') || '')
+  const [desk, setDesk] = useState(false)
+  const [needed, setNeeded] = useState('')
+  const [qty, setQty] = useState('')
+  const [budget, setBudget] = useState('')
+  const [openTo, setOpenTo] = useState(['Trade Exchange', 'Partner houses'])
+  const formRef = useRef(null)
   const [file, setFile] = useState(null)
   const [projectId, setProjectId] = useState('')
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState(null)
   const [sent, setSent] = useState('')
+
+  useEffect(() => { if (params.get('q')) formRef.current?.requestSubmit() }, []) // eslint-disable-line
 
   async function search(e) {
     e.preventDefault()
@@ -35,8 +45,10 @@ export default function Ask() {
     const { error } = await supabase.from('sourcing_requests').insert({
       user_id: session.user.id, brief: text.trim(), project_id: projectId || null,
       shown_ids: (result?.picks || []).map((p) => p.id),
+      needed_by: needed || null, quantity: qty || null, budget: budget || null, open_to: openTo,
     })
     setSent(error ? 'That did not send. Try again in a moment.' : 'Sent to the Desk. Cassidy or Tara will reply here, usually within one business day.')
+    if (!error) setDesk(false)
   }
 
   const picks = (result?.picks || []).map((p) => ({ ...p, item: items[p.id] })).filter((p) => p.item)
@@ -48,7 +60,7 @@ export default function Ask() {
       <h1>Ask the Desk</h1>
       <p className="note">Describe what you need, or add a photo. Studio searches the Sister &amp; Sewn collections, the Trade Exchange, Haines Collection and Fabricland Folly.</p>
       <div className="chips">{QUICK.map((q) => <button key={q} type="button" onClick={() => setText(`${q}: `)}>{q}</button>)}</div>
-      <form onSubmit={search} className="stack">
+      <form ref={formRef} onSubmit={search} className="stack">
         <label htmlFor="q">Your request</label>
         <textarea id="q" className="brief" rows={3} value={text} onChange={(e) => setText(e.target.value)}
           placeholder="Drapery linen for a dining room, small scale, about 18 yards, needed by March" />
@@ -73,7 +85,35 @@ export default function Ask() {
         {!picks.length && <p className="note" style={{ marginTop: 24 }}>Nothing fits this yet.</p>}
         {result.gap && <p className="note">{result.gap}</p>}
       </>}
-      {(result || text) && <button className="cta" onClick={handToDesk} disabled={!text.trim()}>Not quite right? Hand this to the Desk. <span aria-hidden="true">→</span></button>}
+      {(result || text) && !desk && <button className="cta" onClick={() => setDesk(true)} disabled={!text.trim()}>Not quite right? Hand this to the Desk. <span aria-hidden="true">→</span></button>}
+      {desk && (
+        <section style={{ marginTop: 48 }}>
+          <h2>Hand this to <span className="hl">the Desk</span></h2>
+          <p className="lede" style={{ marginTop: 6 }}>Cassidy or Tara will look beyond the catalog and write back.</p>
+          <div className="archive" style={{ marginTop: 20 }}>
+            <div className="record-head" style={{ borderColor: 'var(--gold)' }}><span className="tw" style={{ color: 'var(--ox)' }}>Sourcing request</span><span className="tw">{new Date().toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}</span></div>
+            <label className="fld" htmlFor="db">Brief</label>
+            <textarea id="db" rows={3} value={text} onChange={(e) => setText(e.target.value)} />
+            <div className="row">
+              <div style={{ flex: 1 }}><label className="fld" htmlFor="dp">Project</label>
+                <select id="dp" value={projectId} onChange={(e) => setProjectId(e.target.value)}><option value="">No project</option>{projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+              <div style={{ flex: 1 }}><label className="fld" htmlFor="dn">Needed by</label><input id="dn" type="date" value={needed} onChange={(e) => setNeeded(e.target.value)} /></div>
+            </div>
+            <div className="row">
+              <div style={{ flex: 1 }}><label className="fld" htmlFor="dq">Quantity</label><input id="dq" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="6 yd" /></div>
+              <div style={{ flex: 1 }}><label className="fld" htmlFor="du">Budget</label><input id="du" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Under $150 / yd" /></div>
+            </div>
+            <div className="fld">Open to</div>
+            <div className="chips" style={{ margin: '6px 0 0' }}>
+              {['Trade Exchange', 'Partner houses', 'Custom colorway'].map((o) => (
+                <button key={o} type="button" className="tagx" aria-pressed={openTo.includes(o)}
+                  onClick={() => setOpenTo((l) => l.includes(o) ? l.filter((x) => x !== o) : [...l, o])}>{o}</button>))}
+            </div>
+          </div>
+          <button className="cta" style={{ background: 'var(--ox)', marginTop: 18 }} onClick={handToDesk} disabled={!text.trim()}>Send to the Desk <span aria-hidden="true">→</span></button>
+          <p className="tw" style={{ textAlign: 'center', color: 'var(--soft)' }}>Usually answered within one business day</p>
+        </section>
+      )}
       {sent && <p className="note" role="status">{sent}</p>}
     </main>
   )

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useStudio } from '../App.jsx'
 import { supabase } from '../lib/supabase.js'
 import ProductCard from '../components/ProductCard.jsx'
@@ -7,9 +7,11 @@ import { fmtDate, orderBy, today } from '../lib/util.js'
 
 // Today reads like the first pages of a magazine: one lead story, what needs you, then the newest pieces.
 export default function Today() {
-  const { items, projects, holds, session, addItems, profile } = useStudio()
+  const { items, projects, holds, session, addItems } = useStudio()
   const [replies, setReplies] = useState([])
   const [stories, setStories] = useState([])
+  const [q, setQ] = useState('')
+  const nav = useNavigate()
 
   useEffect(() => {
     supabase.from('stories').select('*').order('featured', { ascending: false }).order('published_at', { ascending: false }).limit(4)
@@ -33,12 +35,12 @@ export default function Today() {
       const by = it && orderBy(p.install_date, it.lead_time)
       if (!by) continue
       const days = (by - today()) / 864e5
-      if (days < 0) tasks.push([by, `${it.title} for ${p.name} is past its order-by date. The Desk can help with timing.`])
-      else if (days < 45) tasks.push([by, `Order ${it.title} by ${fmtDate(by)} for ${p.name}, installing ${fmtDate(p.install_date + 'T12:00')}.`])
+      if (days < 0) tasks.push([by, `${it.title} for ${p.name} is past its order-by date. The Desk can help with timing.`, it, 'Past order-by'])
+      else if (days < 45) tasks.push([by, `${it.title} · ${p.name}`, it, `Order by ${fmtDate(by)}`])
     }
   }
   for (const h of Object.values(holds)) {
-    if (h.user_id === session.user.id && items[h.lot_id]) tasks.push([new Date(h.ends_at), `Your hold on ${items[h.lot_id].title} ends ${fmtDate(h.ends_at)}.`])
+    if (h.user_id === session.user.id && items[h.lot_id]) tasks.push([new Date(h.ends_at), `${items[h.lot_id].title} · ${items[h.lot_id].maker || 'Trade Exchange'}`, items[h.lot_id], `Hold ends ${fmtDate(h.ends_at)}`])
   }
   tasks.sort((a, b) => a[0] - b[0])
 
@@ -48,25 +50,37 @@ export default function Today() {
   const fc = all.filter((r) => r.src === 'catalog' && /Founding/.test(r.collections || '') && r.type === 'Fabric')
     .filter((r) => !seen.has(r.title) && seen.add(r.title)).slice(0, 3)
   const [lead, ...more] = stories
-  const first = (profile?.full_name || '').split(' ')[0]
 
   return (
     <main>
-      <p className="dateline">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+      <p className="tw" style={{ color: 'var(--ox)', margin: '0 0 14px' }}>{new Date().toLocaleDateString(undefined, { weekday: 'short', day: '2-digit', month: 'short' })}</p>
+      <h1 className="question">What are you <span className="hl">sourcing</span> today?</h1>
+      <form className="askline" onSubmit={(e) => { e.preventDefault(); nav(`/ask?q=${encodeURIComponent(q)}`) }}>
+        <label htmlFor="tq" style={{ position: 'absolute', left: -9999 }}>Describe what you are sourcing</label>
+        <input id="tq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Linen for a dining room, rust and indigo…" />
+        <button className="pri" style={{ flex: 'none' }}>Ask</button>
+      </form>
+
+      <section className="record">
+        <div className="record-head">
+          <span className="serif" style={{ fontSize: 24 }}>Today, in your projects</span>
+          <span className="tw" style={{ color: 'var(--soft)' }}>{tasks.length} kept</span>
+        </div>
+        {tasks.length
+          ? tasks.slice(0, 6).map((t, i) => (
+            <div className="record-row" key={i}>
+              {t[2] && <div className="thumb">{t[2].image_url ? <img src={t[2].image_url} alt="" /> : null}</div>}
+              <div><div className="tw" style={{ color: i === 0 ? 'var(--ox)' : 'var(--soft)' }}>{t[3]}</div><div>{t[1]}</div></div>
+            </div>))
+          : <p className="note" style={{ margin: '12px 0 0' }}>Add a project with an install date and Studio will tell you when to order.</p>}
+      </section>
 
       {lead && (
-        <a className="lead" href={lead.url} target="_blank" rel="noreferrer">
+        <a className="lead" href={lead.url} target="_blank" rel="noreferrer" style={{ marginTop: 72 }}>
           {lead.image_url && <img src={lead.image_url} alt="" />}
-          <h1 className="lead-title">{lead.title}</h1>
+          <h2 className="lead-title" style={{ fontSize: 'clamp(30px, 5vw, 48px)' }}>{lead.title}</h2>
           {lead.summary && <p className="lede">{lead.summary}</p>}
         </a>
-      )}
-
-      {(tasks.length > 0 || replies.length > 0) && (
-        <section className="desk-note">
-          <h2>{first ? `${first}, here is your week.` : 'Here is your week.'}</h2>
-          {tasks.slice(0, 5).map((t, i) => <p className="task" key={i}><span className="dot" />{t[1]}</p>)}
-        </section>
       )}
 
       {replies.map((r) => (
@@ -86,7 +100,8 @@ export default function Today() {
 
       <section className="spread">
         <div>
-          <h2>New on the Trade Exchange</h2>
+          <p className="tw" style={{ margin: 0 }}>Catalogued this week</p>
+          <h2 style={{ marginTop: 6 }}>New on the Trade Exchange</h2>
           <p className="lede" style={{ marginTop: 10 }}>Beautiful textiles deserve to be used. Each piece is measured by our team, and trade can hold one for 48 hours.</p>
           <Link className="quiet" to="/exchange">See all {all.filter((r) => r.src === 'exchange').length} pieces</Link>
         </div>

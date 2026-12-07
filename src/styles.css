@@ -109,3 +109,31 @@ nav.tabs a.active::after { content: ""; display: block; width: 18px; height: 1px
   .maker.flip .maker-text { order: 0 }
   .letter { padding: 22px }
 }
+
+/* ---------- Direction 2: cream, typed, archival ---------- */
+:root { --type: "Courier Prime", ui-monospace, monospace; --peach: light-dark(#F0CDB4, #4A3328) }
+.tw { font-family: var(--type); font-size: 11px; letter-spacing: .1em; text-transform: uppercase }
+.hl { background: linear-gradient(transparent 55%, light-dark(#E9D39A, #6B5A2E) 55%, light-dark(#E9D39A, #6B5A2E) 92%, transparent 92%) }
+nav.tabs a { font-family: var(--type); letter-spacing: .08em }
+.question { font-size: clamp(44px, 9vw, 72px); line-height: 1 }
+.askline { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--ink); padding: 14px 0 8px; margin-top: 18px; max-width: 760px }
+.askline input { border: 0; font-family: var(--serif); font-style: italic; font-size: 20px; padding: 0 }
+.record { background: var(--card); padding: 18px 20px; margin-top: 28px; max-width: 760px }
+.record-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dashed var(--gold); padding-bottom: 10px }
+.record-row { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--rule) }
+.record-row:last-child { border: 0 }
+.record-row .thumb { flex: none; width: 44px; height: 54px; overflow: hidden; background: var(--bg) }
+.record-row .thumb img { width: 100%; height: 100%; object-fit: cover }
+.archive { background: var(--peach); padding: 18px 20px; border-radius: 10px; max-width: 760px }
+.fld { font-family: var(--type); font-size: 12px; color: var(--soft); margin-top: 14px; text-transform: none; letter-spacing: 0 }
+.archive input, .archive select, .archive textarea { font-family: var(--type); font-size: 15px; border-bottom-color: var(--gold); padding: 4px 0 }
+.archive textarea { border: 1px solid var(--gold); padding: 8px 10px; margin-top: 4px }
+.tagx { font-family: var(--type); font-size: 12px; border: 1px solid var(--gold); padding: 4px 9px; background: none; min-height: 32px; text-transform: none; letter-spacing: 0; color: var(--ink) }
+.tagx[aria-pressed="true"] { background: var(--ink); color: var(--bg) }
+.stack-cards { position: relative; margin-top: 28px; max-width: 760px }
+.pcard { padding: 14px 18px; cursor: pointer; border: 0; width: 100%; text-align: left; display: block; text-transform: none; letter-spacing: 0; font-size: 16px; min-height: 0 }
+.pcard:hover { background: inherit; color: inherit }
+.pcard.closed { margin-bottom: -6px }
+.pcard h2 { font-size: 24px }
+.pcard.open { padding: 18px 20px 22px; cursor: default; margin-bottom: 14px }
+.pcard.open h2 { font-size: clamp(30px, 5vw, 40px) }

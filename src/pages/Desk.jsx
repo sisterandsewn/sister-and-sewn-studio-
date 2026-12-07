@@ -33,7 +33,8 @@ function Request({ r, name, onDone }) {
         <span className="badge">{r.status.replace('_', ' ')}</span>
       </div>
       <p className="serif" style={{ fontSize: 24, fontStyle: 'italic', margin: '10px 0' }}>{r.brief}</p>
-      <p className="note">{r.projects?.name || 'No project'} · {fmtDate(r.created_at)}</p>
+      <p className="tw" style={{ color: 'var(--soft)' }}>{[r.projects?.name || 'No project', r.needed_by && `needed by ${fmtDate(r.needed_by + 'T12:00')}`, r.quantity, r.budget].filter(Boolean).join(' · ')}</p>
+      {r.open_to?.length > 0 && <p className="note">Open to: {r.open_to.join(', ')}</p>}
       {options.length > 0 && <p className="note">Options: {options.map((id) => items[id]?.title || id).join(' · ')}</p>}
       <label htmlFor={`r-${r.id}`}>Reply</label>
       <textarea id={`r-${r.id}`} rows={5} value={reply} onChange={(e) => setReply(e.target.value)} />
