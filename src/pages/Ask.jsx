@@ -63,7 +63,7 @@ export default function Ask() {
       <form ref={formRef} onSubmit={search} className="stack">
         <label htmlFor="q">Your request</label>
         <textarea id="q" className="brief" rows={3} value={text} onChange={(e) => setText(e.target.value)}
-          placeholder="Drapery linen for a dining room, small scale, about 18 yards, needed by March" />
+          placeholder="Drapery linen for a dining room, a repeat under 7 inches, about 18 yards, needed by March" />
         <div className="row">
           <div style={{ flex: 1 }}><label htmlFor="img">Photo</label><input id="img" type="file" accept="image/*" onChange={(e) => setFile(e.target.files[0] || null)} /></div>
           <div style={{ flex: 1 }}><label htmlFor="pr">Project</label>

@@ -32,7 +32,6 @@ const tool = {
       keywords: { type: 'string', description: 'Pattern names, makers, motifs, colors, materials, uses' },
       source: { type: 'string', enum: ['catalog', 'exchange', 'partner', 'any'] },
       type: { type: 'string', enum: ['Fabric', 'Wallpaper', 'Trim', 'Pillow'] },
-      scale: { type: 'string', enum: ['Small', 'Medium', 'Large'] },
       min_yards: { type: 'number' },
       max_price: { type: 'number' },
     },
@@ -55,16 +54,15 @@ async function search(db: ReturnType<typeof createClient>, input: Record<string,
   const src = String(input.source || 'any')
   const out: Rec[] = []
   if (src === 'any' || src === 'catalog') {
-    let q = db.from('products').select('id,title,maker,type,pattern,scale,repeat,ground,width_in,lead_time,price,collections,tags').limit(60)
+    let q = db.from('products').select('id,title,maker,type,pattern,repeat,ground,width_text,lead_time,price,collections,tags').limit(60)
     if (ws.length) q = q.or(orFilter(['title', 'maker', 'pattern', 'ground', 'tags', 'collections'], ws))
     if (input.type) q = q.eq('type', input.type as string)
-    if (input.scale) q = q.eq('scale', input.scale as string)
     if (input.max_price) q = q.lte('price', input.max_price as number)
     const { data } = await q
     for (const r of data || []) out.push({ ...r, source: 'catalog' })
   }
   if (src === 'any' || src === 'exchange') {
-    let q = db.from('exchange_lots').select('id,title,original_house,type,pattern,scale,yards,piece_size,repeat,price,tags').eq('status', 'available').limit(60)
+    let q = db.from('exchange_lots').select('id,title,original_house,type,pattern,yards,piece_size,repeat,price,tags').eq('status', 'available').limit(60)
     if (ws.length) q = q.or(orFilter(['title', 'original_house', 'pattern', 'tags'], ws))
     if (input.min_yards) q = q.gte('yards', input.min_yards as number)
     if (input.max_price) q = q.lte('price', input.max_price as number)
@@ -111,7 +109,7 @@ Deno.serve(async (req) => {
     const { query, image, draft } = await req.json()
     const content: unknown[] = []
     if (image?.data) content.push({ type: 'image', source: { type: 'base64', media_type: image.media_type || 'image/jpeg', data: image.data } })
-    content.push({ type: 'text', text: `Designer's request: ${String(query || '').slice(0, 1500)}${image?.data ? '\nDescribe the photo to yourself (colors, motif, scale) and search with those words.' : ''}` })
+    content.push({ type: 'text', text: `Designer's request: ${String(query || '').slice(0, 1500)}${image?.data ? '\nDescribe the photo to yourself (colors, motif, size of the motif) and search with those words.' : ''}` })
 
     const system = draft
       ? SYSTEM + '\nAlso include "reply": a warm, brief note from Cassidy or Tara to the designer introducing the options, in the same voice. Do not promise stock or dates that are not in the records.'

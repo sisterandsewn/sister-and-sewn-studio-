@@ -18,7 +18,6 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
     src === 'catalog' && item.ground,
     src === 'catalog' && item.width_text && `${item.width_text} wide`,
     item.repeat && `repeat ${String(item.repeat).split(' (')[0]}`,
-    item.scale && `${item.scale} scale`,
   ].filter(Boolean).join(' · ')
 
   async function save() { setMsg(await saveToProject(item.id, projectId) ? 'Saved' : 'Could not save') }
