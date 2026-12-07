@@ -18,7 +18,7 @@ export default function SignIn() {
         <div style={{ textAlign: 'center' }}>
           <div className="brand" style={{ fontSize: 34 }}>Sister &amp; Sewn</div>
           <div className="mk" style={{ marginTop: 6 }}>Studio</div>
-          <p className="note" style={{ marginTop: 24 }}>A sourcing companion for interior designers. Artist-led textiles and wallcoverings, the Trade Exchange, and a desk that finds the rest.</p>
+          <p className="note" style={{ marginTop: 24 }}>A sourcing companion for the interior design trade. Artist-led textiles and wallcoverings, the Trade Exchange, and a desk that finds the rest. Open to approved trade members.</p>
         </div>
         {state === 'sent'
           ? <p className="serif" style={{ fontSize: 24, textAlign: 'center' }}>Check your email for a sign-in link.</p>

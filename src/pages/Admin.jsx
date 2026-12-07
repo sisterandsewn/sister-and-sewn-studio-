@@ -26,6 +26,35 @@ function toLot(r) {
   }
 }
 
+// Trade access: new accounts wait here until staff approve them.
+function TradeAccess() {
+  const [rows, setRows] = useState([])
+  const load = () => supabase.from('profiles').select('id, email, full_name, studio_name, website, trade_status, created_at')
+    .neq('trade_status', 'approved').order('created_at', { ascending: false }).then(({ data }) => setRows(data || []))
+  useEffect(() => { load() }, [])
+  async function set(id, trade_status) { await supabase.from('profiles').update({ trade_status }).eq('id', id); load() }
+  const waiting = rows.filter((r) => r.trade_status === 'pending')
+  return (
+    <>
+      <p className="lbl">Trade access</p>
+      {!waiting.length && <p className="note">No one is waiting for approval.</p>}
+      {waiting.map((r) => (
+        <div className="record-row" key={r.id} style={{ alignItems: 'flex-start' }}>
+          <div style={{ flex: 1 }}>
+            <div className="tw" style={{ color: 'var(--soft)' }}>Signed up {fmtDate(r.created_at)}</div>
+            <div className="serif" style={{ fontSize: 22 }}>{r.full_name || 'Name not provided'}{r.studio_name ? ` · ${r.studio_name}` : ''}</div>
+            <div className="note">{r.email}{r.website ? ` · ${r.website}` : ''}</div>
+          </div>
+          <div className="acts" style={{ borderTop: 0, marginTop: 0 }}>
+            <button className="link" onClick={() => set(r.id, 'approved')}>Approve</button>
+            <button className="link" onClick={() => set(r.id, 'none')}>Decline</button>
+          </div>
+        </div>
+      ))}
+    </>
+  )
+}
+
 export default function Admin() {
   const [log, setLog] = useState([])
   const [gaps, setGaps] = useState(null)
@@ -79,6 +108,7 @@ export default function Admin() {
   return (
     <main>
       <h1>Admin</h1>
+      <TradeAccess />
       <p className="lbl">Sister &amp; Sewn store</p>
       <button onClick={syncShopify}>Sync from Shopify</button>
       <p className="note">Reads the catalog and the Trade Exchange from Shopify. After the first run, Shopify sends every product and stock change here as it happens. Read only: nothing in the store is changed.</p>

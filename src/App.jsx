@@ -12,6 +12,7 @@ import ClientView from './pages/ClientView.jsx'
 import Makers from './pages/Makers.jsx'
 import Collections from './pages/Collections.jsx'
 import Pillows from './pages/Pillows.jsx'
+import Pending from './pages/Pending.jsx'
 
 const Ctx = createContext(null)
 export const useStudio = () => useContext(Ctx)
@@ -63,7 +64,7 @@ export default function App() {
         supabase.from('products').select('*'),
         supabase.from('exchange_lots').select('*').eq('status', 'available'),
       ])
-      setProfile(p)
+      setProfile(p || { id: uid, email: session.user.email, trade_status: 'pending' })
       const map = {}
       for (const r of prods || []) map[r.id] = { ...r, src: 'catalog' }
       for (const r of lots || []) map[r.id] = { ...r, src: 'exchange', maker: r.original_house }
@@ -119,6 +120,8 @@ export default function App() {
   if (!configured) return <div className="center"><div><h1>Almost ready</h1><p className="note">Add the Supabase address and key to the environment settings. See README.md.</p></div></div>
   if (session === undefined) return <div className="center note">Opening the Studio…</div>
   if (!session) return <SignIn />
+  if (profile === null) return <div className="center note">Opening the Studio…</div>
+  if (!staff && profile.trade_status !== 'approved') return <Pending profile={profile} />
 
   return (
     <Ctx.Provider value={value}>

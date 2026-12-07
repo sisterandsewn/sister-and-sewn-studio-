@@ -13,8 +13,9 @@ Stack: React + Vite (plain JavaScript), Supabase (Postgres, Auth, Storage, Edge 
 5. **Recirculation partners (beta, goodwill):** Haines Collection (Shopify product feed) and Fabricland Folly by Katharine Hable (two eBay shops: FabriclandFolly, FoundtheBestFabric). Not Sister & Sewn SKUs, no commission, link out to the partner to buy. ffolle is a signed maker, not a partner.
 6. **Holds:** Exchange pieces only, trade members only. 3 business days (ending 5 pm Central), no renewals; at most 3 active holds per designer. Partner pieces cannot be held. No swatch holds: a designer can ask the Desk about a sample. Not every piece can be sampled, but staff can often arrange one. Designers can also request a quote for additional yardage through the Desk; more may be available, though not always.
 7. **The Desk:** AI drafts, staff approve. Nothing reaches a designer without approval.
-8. Secrets (Anthropic key, Supabase service key) live only in Supabase Edge Function secrets. Never in client code or the repo.
-9. Do not modify the live Shopify store from this project without explicit approval.
+8. **Trade only.** New accounts start as pending and see only a waiting screen until staff approve them in Admin. Catalog, Exchange, partner, maker and story data are readable only by approved trade members and staff (is_trade() in row-level security). Designers cannot change their own role or approval.
+9. Secrets (Anthropic key, Supabase service key) live only in Supabase Edge Function secrets. Never in client code or the repo.
+10. Do not modify the live Shopify store from this project without explicit approval.
 
 ## Brand and voice
 
