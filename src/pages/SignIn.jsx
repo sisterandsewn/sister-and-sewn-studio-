@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 
+// The one illustrated screen in the Studio: a painted room, then the way in.
 export default function SignIn() {
   const [email, setEmail] = useState('')
   const [state, setState] = useState('')
+  const [open, setOpen] = useState(false)
 
   async function send(e) {
     e.preventDefault()
@@ -13,22 +15,31 @@ export default function SignIn() {
   }
 
   return (
-    <div className="center">
-      <form onSubmit={send} className="stack" style={{ width: 'min(420px, 100%)', textAlign: 'left' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div className="brand" style={{ fontSize: 34 }}>Sister &amp; Sewn</div>
-          <div className="mk" style={{ marginTop: 6 }}>Studio</div>
-          <p className="note" style={{ marginTop: 24 }}>A sourcing companion for the interior design trade. Artist-led textiles and wallcoverings, the Trade Exchange, and a desk that finds the rest. Open to approved trade members.</p>
-        </div>
-        {state === 'sent'
-          ? <p className="serif" style={{ fontSize: 24, textAlign: 'center' }}>Check your email for a sign-in link.</p>
-          : <>
+    <div className="welcome">
+      <figure className="welcome-art">
+        <img src="/img/studio-welcome-1400.jpg" srcSet="/img/studio-welcome-800.jpg 800w, /img/studio-welcome-1400.jpg 1400w"
+          sizes="(max-width: 860px) 100vw, 50vw" alt="A painted room with pink walls, a sage chest of drawers, framed fabric swatches and an open balcony door" />
+      </figure>
+      <div className="welcome-head">
+        <h1 className="welcome-name">Sister &amp; Sewn</h1>
+        <p className="welcome-studio">Studio</p>
+        <p className="welcome-lede">A sourcing companion for the interior design trade. Artist-led textiles and wallcoverings, the Trade Exchange, and a desk that finds the rest.</p>
+      </div>
+      <div className="welcome-actions">
+        {!open && state !== 'sent' && (
+          <button className="pri welcome-enter" onClick={() => setOpen(true)}>Enter the studio</button>
+        )}
+        {open && state !== 'sent' && (
+          <form onSubmit={send} className="stack welcome-form">
             <label htmlFor="email">Email</label>
-            <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+            <input id="email" type="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
             <button className="pri" disabled={state === 'sending'}>Send sign-in link</button>
             {state === 'error' && <p className="note">That did not go through. Check the address and try again.</p>}
-          </>}
-      </form>
+          </form>
+        )}
+        {state === 'sent' && <p className="serif welcome-sent">Check your email for a sign-in link.</p>}
+        <p className="note welcome-trade">Open to approved trade members. <a href="https://sisterandsewn.com/pages/apply-for-trade-access" target="_blank" rel="noreferrer">Apply for trade access</a></p>
+      </div>
     </div>
   )
 }

@@ -21,7 +21,7 @@ Stack: React + Vite (plain JavaScript), Supabase (Postgres, Auth, Storage, Edge 
 
 - Colors: espresso #2A211C (text), oxblood #6B2334 (primary actions), aubergine #5C2F47, antique gold #B89A6A / #C9A24B (rules, labels), warm cream #FAF4E8 (ground), deeper cream #F1E9DB (panels).
 - Type: Cormorant Garamond for headlines, product names and briefs; Jost (light 300 body) for UI; Courier Prime only for small typed details (dates, stamps, record fields, navigation labels).
-- Direction: cream ground, one gold-highlighted word per headline, typed archive cards for records and requests, project cards tinted by their own rooms. No decorative illustrations, sewing motifs or object icons; product photography carries the visuals.
+- Direction: cream ground, one gold-highlighted word per headline, typed archive cards for records and requests, project cards tinted by their own rooms. No decorative illustrations, sewing motifs or object icons; product photography carries the visuals. One exception: the painted room (public/img/studio-welcome-*.jpg, from Canva) on the welcome screen only, with the name and button set in live type, never baked into the image.
 - Look: an editorial design publication meets an organized textile showroom. Generous space, hairline gold rules, portrait product images, quiet text links. No shadows, gradients, outlined or stroked text, emoji, or text over busy pattern.
 - Voice: calm and precise. No exclamation points, no em dashes, no urgency language, never the word "cloth". Use "The Founding Collection", "Studio Release", "the Trade Exchange".
 
