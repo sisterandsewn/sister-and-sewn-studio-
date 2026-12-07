@@ -60,7 +60,8 @@ const num = (v: unknown) => (v == null || v === '' || isNaN(Number(v)) ? null : 
 // All Sister & Sewn catalog fabrics are 54 inches wide (stated by Sister & Sewn); pattern scale varies and is its own field.
 // Not Trade Exchange pieces (other houses), and a width set on the product itself always wins.
 const HOUSE_WIDTH_IN = Number(Deno.env.get('HOUSE_PRINT_WIDTH_IN') || 54)
-const housePrinted = (type: unknown, _maker: unknown, _title: unknown) => type === 'Fabric'
+// Haines Classic Collection is printed in London at 132 to 140 cm depending on the design, so it is not included.
+const housePrinted = (type: unknown, maker: unknown, _title: unknown) => type === 'Fabric' && !/haines/i.test(String(maker ?? ''))
 const inches = (v: unknown) => { const m = String(v ?? '').match(/(\d+(?:\.\d+)?)\s*(?:in\b|inch|inches|"|″)/i); return m ? Number(m[1]) : null }
 
 function mapProduct(p: P) {
