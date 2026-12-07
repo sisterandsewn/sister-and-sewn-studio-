@@ -30,3 +30,13 @@ A sourcing companion for interior designers. See `CLAUDE.md` for the product rul
 ## Next
 
 Shopify sign-in and trade pricing, product photos and nightly sync from Shopify, Haines Collection and eBay partner feeds, calculators, scanner, calendar feed. See the strategy doc.
+
+
+## Shopify sync
+
+`supabase/functions/shopify-sync` keeps the catalog and the Trade Exchange in step with the store. It only reads.
+
+1. In Shopify admin: Settings > Apps > Develop apps > Build apps in Dev Dashboard. Create an app called "Sister & Sewn Studio" with the scopes `read_products` and `read_inventory`, release a version, and install it on the store.
+2. In Supabase, add the function secrets `SHOPIFY_SHOP` (the myshopify domain), `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` (from the app's Settings).
+3. Deploy the function with Verify JWT turned off. It checks Shopify's signature and staff sign-in itself.
+4. In the Studio's Admin screen, click Sync from Shopify. The first run imports everything and turns on live updates.

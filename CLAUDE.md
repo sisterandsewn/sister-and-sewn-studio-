@@ -31,4 +31,5 @@ Stack: React + Vite (plain JavaScript), Supabase (Postgres, Auth, Storage, Edge 
 - `src/components/` shared pieces (ProductCard, Swatch, Nav).
 - `supabase/migrations/` schema and row-level security. Every table has RLS on.
 - `supabase/functions/desk-search/` the AI search used by Ask and the Desk.
-- `seed/` CSV snapshots exported from Shopify, imported through the Admin screen.
+- `supabase/functions/shopify-sync/` read-only sync of the Shopify catalog and Trade Exchange (Dev Dashboard app, client credentials, product and inventory webhooks).
+- `seed/` CSV snapshots exported from Shopify, a backup import through the Admin screen.

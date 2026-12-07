@@ -61,6 +61,14 @@ export default function Admin() {
     loadGaps()
   }
 
+  async function syncShopify() {
+    say('Reading the Shopify store…')
+    const { data, error } = await supabase.functions.invoke('shopify-sync', { body: {} })
+    if (error || data?.error) { say(`Shopify sync did not finish: ${data?.error || error.message}`); return }
+    say(`Shopify sync: ${data.catalog} catalog products, ${data.exchange} Trade Exchange pieces. Live updates: ${Array.isArray(data.webhooks_added) ? (data.webhooks_added.length ? 'turned on' : 'already on') : data.webhooks_added}. Reload the app to see changes.`)
+    loadGaps()
+  }
+
   async function syncPartners() {
     say('Checking partner listings…')
     const { data, error } = await supabase.functions.invoke('partner-sync', { body: {} })
@@ -71,7 +79,11 @@ export default function Admin() {
   return (
     <main>
       <h1>Admin</h1>
-      <p className="lbl">Import from Shopify exports</p>
+      <p className="lbl">Sister &amp; Sewn store</p>
+      <button onClick={syncShopify}>Sync from Shopify</button>
+      <p className="note">Reads the catalog and the Trade Exchange from Shopify. After the first run, Shopify sends every product and stock change here as it happens. Read only: nothing in the store is changed.</p>
+
+      <p className="lbl">Import from Shopify exports (backup)</p>
       <div className="row">
         <div style={{ flex: 1 }}><label htmlFor="cp">Catalog CSV</label><input id="cp" type="file" accept=".csv" onChange={(e) => importFile(e, 'products')} /></div>
         <div style={{ flex: 1 }}><label htmlFor="ce">Trade Exchange CSV</label><input id="ce" type="file" accept=".csv" onChange={(e) => importFile(e, 'lots')} /></div>
