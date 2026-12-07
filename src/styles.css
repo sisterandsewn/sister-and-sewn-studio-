@@ -4,8 +4,8 @@
   --bg: light-dark(#FAF4E8, #1E1814);
   --card: light-dark(#F1E9DB, #2A221D);
   --ink: light-dark(#2A211C, #F1E9DB);
-  --soft: light-dark(#4F443D, #CDBFAE);
-  --gold: light-dark(#8A6F45, #C9A24B);
+  --soft: light-dark(#3F352F, #DDD0C0);
+  --gold: light-dark(#7A5F38, #D4B062);
   --rule: light-dark(#D9C9AC, #4A3F38);
   --ox: light-dark(#6B2334, #C27286);
   --ok: light-dark(#2F4A2A, #BFD8B6);
@@ -13,7 +13,7 @@
   --serif: "Cormorant Garamond", Georgia, serif;
 }
 * { box-sizing: border-box; min-width: 0 }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 300 16px/1.6 Jost, system-ui, sans-serif; letter-spacing: .01em; overflow-x: clip; -webkit-font-smoothing: antialiased }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 Jost, system-ui, sans-serif; letter-spacing: .01em; overflow-x: clip; -webkit-font-smoothing: antialiased }
 h1, h2, h3, .serif { font-family: var(--serif); font-weight: 500; line-height: 1.05; margin: 0; text-wrap: balance }
 h1 { font-size: clamp(40px, 8vw, 68px); letter-spacing: -.01em }
 h2 { font-size: clamp(26px, 4vw, 34px) }
@@ -24,11 +24,11 @@ button:hover { background: var(--ink); color: var(--bg) }
 button:disabled { opacity: .5; cursor: default }
 button.pri { background: var(--ox); border-color: var(--ox); color: #FAF4E8 }
 button.pri:hover { background: var(--ink); border-color: var(--ink) }
-button.link { border: 0; padding: 0; min-height: 32px; background: none; color: var(--ox); font-size: 11px; letter-spacing: .16em }
+button.link { border: 0; padding: 0; min-height: 36px; background: none; color: var(--ox); font-size: 13px; font-weight: 500; letter-spacing: .16em }
 button.link:hover { color: var(--ink) }
-input, select, textarea { min-height: 44px; border: 0; border-bottom: 1px solid var(--gold); background: transparent; padding: 8px 2px; font-size: 16px; font-weight: 300; width: 100%; border-radius: 0 }
+input, select, textarea { min-height: 44px; border: 0; border-bottom: 1px solid var(--gold); background: transparent; padding: 8px 2px; font-size: 17px; font-weight: 400; width: 100%; border-radius: 0 }
 textarea.brief { font-family: var(--serif); font-size: 24px; font-style: italic; line-height: 1.35 }
-label { font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold) }
+label { font-size: 12px; letter-spacing: .14em; font-weight: 500; text-transform: uppercase; color: var(--gold) }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
 
@@ -39,13 +39,13 @@ main { max-width: 1240px; margin: auto; padding: 28px max(5vw, 20px) 96px; anima
 @keyframes rise { from { opacity: 0; transform: translateY(6px) } }
 
 nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--rule); z-index: 5; padding-bottom: env(safe-area-inset-bottom) }
-nav.tabs a { flex: 1; text-align: center; padding: 14px 0 16px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--soft); text-decoration: none }
+nav.tabs a { flex: 1; text-align: center; padding: 14px 0 16px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); text-decoration: none }
 nav.tabs a.active { color: var(--ink); font-weight: 500 }
 nav.tabs a.active::after { content: ""; display: block; width: 18px; height: 1px; background: var(--ox); margin: 7px auto 0 }
 
-.lbl { font-size: 10.5px; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); margin: 44px 0 18px; display: flex; align-items: center; gap: 14px }
+.lbl { font-size: 12px; letter-spacing: .16em; font-weight: 500; text-transform: uppercase; color: var(--gold); margin: 44px 0 18px; display: flex; align-items: center; gap: 14px }
 .lbl::after { content: ""; flex: 1; height: 1px; background: var(--rule) }
-.note { font-size: 14px; color: var(--soft) }
+.note { font-size: 15px; color: var(--soft) }
 .panel { background: var(--card); padding: 22px 24px; margin-top: 18px }
 .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end }
 .stack { display: grid; gap: 14px }
@@ -56,14 +56,14 @@ nav.tabs a.active::after { content: ""; display: block; width: 18px; height: 1px
 .card .img > * { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease }
 .card:hover .img > * { transform: scale(1.015) }
 .texture::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgb(255 255 255/.06) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0/.04) 0 1px, transparent 1px 3px); mix-blend-mode: multiply }
-.mk { font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin-top: 14px }
+.mk { font-size: 12px; letter-spacing: .14em; font-weight: 500; text-transform: uppercase; color: var(--gold); margin-top: 14px }
 .card h3 { font-size: 24px; margin-top: 4px }
-.meta { font-size: 13.5px; color: var(--soft); margin-top: 4px }
+.meta { font-size: 15px; color: var(--soft); margin-top: 4px }
 .badge { display: inline-block; font-size: 11px; letter-spacing: .06em; padding: 3px 0; margin: 8px 14px 0 0; color: var(--mt); border-bottom: 1px solid currentColor }
 .badge.ok { color: var(--ok) }
 .why { font-family: var(--serif); font-size: 18px; font-style: italic; margin-top: 8px; line-height: 1.3 }
 .acts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; align-items: center }
-.acts a { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; text-decoration: none }
+.acts a { font-size: 13px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; text-decoration: none }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 }
 .chips button { min-height: 38px; font-size: 11px; border-color: var(--rule); color: var(--soft) }
@@ -81,7 +81,7 @@ nav.tabs a.active::after { content: ""; display: block; width: 18px; height: 1px
 }
 
 /* ---------- editorial layouts ---------- */
-.quiet { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ox); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px }
+.quiet { font-size: 13px; letter-spacing: .1em; font-weight: 500; text-transform: uppercase; color: var(--ox); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px }
 .dateline { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--soft); margin: 0 0 18px }
 .lede { font-family: var(--serif); font-size: clamp(19px, 2.4vw, 23px); line-height: 1.4; color: var(--soft); max-width: 40em; margin: 14px 0 0 }
 .lead { display: block; color: inherit; text-decoration: none }
@@ -112,7 +112,7 @@ nav.tabs a.active::after { content: ""; display: block; width: 18px; height: 1px
 
 /* ---------- Direction 2: cream, typed, archival ---------- */
 :root { --type: "Courier Prime", ui-monospace, monospace; --peach: light-dark(#F0CDB4, #4A3328) }
-.tw { font-family: var(--type); font-size: 11px; letter-spacing: .1em; text-transform: uppercase }
+.tw { font-family: var(--type); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; font-weight: 700 }
 .hl { background: linear-gradient(transparent 55%, light-dark(#E9D39A, #6B5A2E) 55%, light-dark(#E9D39A, #6B5A2E) 92%, transparent 92%) }
 nav.tabs a { font-family: var(--type); letter-spacing: .08em }
 .question { font-size: clamp(44px, 9vw, 72px); line-height: 1 }
@@ -125,7 +125,7 @@ nav.tabs a { font-family: var(--type); letter-spacing: .08em }
 .record-row .thumb { flex: none; width: 44px; height: 54px; overflow: hidden; background: var(--bg) }
 .record-row .thumb img { width: 100%; height: 100%; object-fit: cover }
 .archive { background: var(--peach); padding: 18px 20px; border-radius: 10px; max-width: 760px }
-.fld { font-family: var(--type); font-size: 12px; color: var(--soft); margin-top: 14px; text-transform: none; letter-spacing: 0 }
+.fld { font-family: var(--type); font-size: 14px; font-weight: 700; color: var(--soft); margin-top: 14px; text-transform: none; letter-spacing: 0 }
 .archive input, .archive select, .archive textarea { font-family: var(--type); font-size: 15px; border-bottom-color: var(--gold); padding: 4px 0 }
 .archive textarea { border: 1px solid var(--gold); padding: 8px 10px; margin-top: 4px }
 .tagx { font-family: var(--type); font-size: 12px; border: 1px solid var(--gold); padding: 4px 9px; background: none; min-height: 32px; text-transform: none; letter-spacing: 0; color: var(--ink) }
