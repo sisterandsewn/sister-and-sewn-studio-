@@ -51,7 +51,7 @@ const FIELDS = `
   featuredMedia { preview { image { url } } }
   collections(first: 20) { nodes { title } }
   variants(first: 50) { nodes { title price sku } }
-  metafields(first: 40, namespace: "custom") { nodes { key value } }`
+  metafields(first: 60, namespace: "custom") { nodes { key value } }`
 
 // ---------- Mapping: only what the store says, nothing invented ----------
 type P = Record<string, any>
@@ -101,6 +101,7 @@ function mapProduct(p: P) {
     row: {
       ...base, id: 'p' + p.legacyResourceId, title: String(p.title).replace(/\s*-\s*(Fabric|Wallpaper)$/, ''),
       maker: txt(mf.maker) || txt(p.vendor), repeat_type: txt(mf.repeat_type), ground: txt(mf.fabric_ground),
+      colourways: txt(mf.colourways),
       content: txt(mf.fabric_ground), lead_time: txt(mf.lead_time),
       sold_by_the_yard: mf.sold_by_the_yard === 'true',
       width_in: num(mf.width) ?? num(mf.fabric_width) ?? inches(mf.wallpaper_roll_width)

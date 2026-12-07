@@ -365,3 +365,7 @@ grant execute on function public.place_hold(text, text) to authenticated;
 -- 0006_width_text
 -- Width as shown to designers ("54 in", "132 to 140 cm"). width_in stays numeric for calculators.
 alter table public.products add column if not exists width_text text;
+
+-- 0007_colourways
+-- Colour descriptors per colourway, from Shopify's custom.colourways ("Tequila: raspberry red and saffron on butter yellow", one line each).
+alter table public.products add column if not exists colourways text;

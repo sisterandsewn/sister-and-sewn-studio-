@@ -3,6 +3,13 @@ import { useStudio } from '../App.jsx'
 import Swatch from './Swatch.jsx'
 import { fmtDate, money } from '../lib/util.js'
 
+// "Tequila: raspberry red and saffron on butter yellow" lines become "Tequila · Kingfisher · ..."; a single colourway shows its colours.
+function colourLine(text) {
+  const lines = String(text).split('\n').filter(Boolean)
+  if (lines.length === 1) return lines[0].replace(/^[^:]+:\s*/, '')
+  return lines.map((l) => l.split(':')[0]).join(' · ')
+}
+
 // One product, Exchange piece or partner item. Every fact comes from the record.
 export default function ProductCard({ item, why, projectId, clientMode, onRemove }) {
   const { holds, session, saveToProject, placeHold, askDesk, releaseHold } = useStudio()
@@ -17,6 +24,7 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
   const details = [
     src === 'catalog' && item.ground,
     src === 'catalog' && item.width_text && `${item.width_text} wide`,
+    item.scale && `${item.scale} scale`,
     item.repeat && `repeat ${String(item.repeat).split(' (')[0]}`,
   ].filter(Boolean).join(' · ')
 
@@ -30,6 +38,7 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
       <div className="mk">{clientMode ? item.maker || '' : label}</div>
       <h3>{item.title}</h3>
       {!clientMode && <div className="meta">{details || 'Details not provided'}</div>}
+      {src === 'catalog' && item.colourways && <div className="meta">{colourLine(item.colourways)}</div>}
       <div>
         {src === 'catalog' && item.lead_time && !clientMode && <span className="badge">Made to order · {item.lead_time}</span>}
         {src === 'exchange' && <span className="badge ok">{item.yards ? `${item.yards} yd` : item.piece_size || 'One piece'}</span>}

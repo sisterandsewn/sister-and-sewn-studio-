@@ -94,7 +94,7 @@ export default function Admin() {
       <p className="lbl">Data to fill in</p>
       {gaps && <div className="panel">
         <div className="task"><span className="dot" /><span>{gaps.width} of {gaps.total} fabrics and wallpapers have no width</span></div>
-        <div className="task"><span className="dot" /><span>{gaps.repeat} have no repeat, {gaps.content} have no content</span></div>
+        <div className="task"><span className="dot" /><span>{gaps.repeat} have no repeat, {gaps.scale} have no scale, {gaps.content} have no content</span></div>
         <div className="task"><span className="dot" /><span>{gaps.yards} Exchange pieces have no yardage or piece size; {gaps.check} need a stock check</span></div>
       </div>}
 

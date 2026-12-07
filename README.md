@@ -15,7 +15,7 @@ A sourcing companion for interior designers. See `CLAUDE.md` for the product rul
 
 ## Set up (about 30 minutes)
 
-1. **Supabase:** create a project at supabase.com. In SQL Editor, run `supabase/migrations/0001_init.sql`, then `0002_makers_stories.sql` (makers and stories pulled from the Shopify store), then `0003_request_details.sql`, `0004_grants.sql` , `0005_hold_three_days.sql` and `0006_width_text.sql`. Or run `supabase/setup.sql` once, which holds all of them.
+1. **Supabase:** create a project at supabase.com. In SQL Editor, run `supabase/migrations/0001_init.sql`, then `0002_makers_stories.sql` (makers and stories pulled from the Shopify store), then `0003_request_details.sql`, `0004_grants.sql` , `0005_hold_three_days.sql`, `0006_width_text.sql` and `0007_colourways.sql`. Or run `supabase/setup.sql` once, which holds all of them.
 2. **Auth:** Authentication > URL Configuration: set Site URL to your app's address (for local work, `http://localhost:5173`).
 3. **AI Desk:** install the Supabase CLI, then:
    ```
