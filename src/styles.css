@@ -229,3 +229,8 @@ a.btn.pri:hover { background: var(--ink); border-color: var(--ink) }
 .calc-result .lbl { margin: 0 0 6px }
 .calc-total { font-family: var(--serif); font-size: clamp(34px, 6vw, 48px); line-height: 1.1; margin: 0; color: var(--ox) }
 .calc-lines { margin: 10px 0 0; padding-left: 20px; font-size: 15px; color: var(--soft) }
+
+/* A card with no product photo: a quiet panel, never a drawn pattern */
+.img.nophoto { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 16px; background: var(--card); border: 1px solid var(--rule) }
+.nophoto-name { font-family: var(--serif); font-size: 20px; line-height: 1.15; color: var(--ink) }
+.nophoto-note { font-family: "Courier Prime", "Courier New", monospace; font-size: 12px; letter-spacing: .08em; color: var(--soft) }
