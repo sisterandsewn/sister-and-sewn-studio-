@@ -124,11 +124,12 @@ export default function Admin() {
 
   async function syncPartners() {
     say('Checking partner listings…')
-    let haines
-    try { haines = await syncHaines() } catch (e) { haines = `did not finish (${e.message})` }
+    const on = (id) => partners.some((p) => p.id === id && p.active)
+    let haines = 'paused'
+    if (on('haines')) { try { haines = await syncHaines() } catch (e) { haines = `did not finish (${e.message})` } }
     const { data } = await supabase.functions.invoke('partner-sync', { body: { skip: ['haines'] } })
     const ebay = data?.fabricland_folly
-    say(`Haines Collection: ${typeof haines === 'number' ? `${haines} listings checked` : haines}. Fabricland Folly: ${typeof ebay === 'number' ? `${ebay} listings checked` : 'needs eBay developer keys for automatic updates'}.`)
+    say(`Haines Collection: ${typeof haines === 'number' ? `${haines} listings checked` : haines}. Fabricland Folly: ${!on('fabricland-folly') ? 'paused' : typeof ebay === 'number' ? `${ebay} listings checked` : 'needs eBay developer keys for automatic updates'}.`)
     loadGaps()
   }
 

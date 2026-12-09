@@ -75,8 +75,11 @@ async function search(db: ReturnType<typeof createClient>, input: Record<string,
     const { data } = await q
     for (const r of data || []) out.push({ ...r, source: 'exchange' })
   }
-  if (src === 'any' || src === 'partner') {
-    let q = db.from('partner_items').select('id,partner_id,title,maker,type,yards,price,currency,description,last_checked_at').eq('available', true).limit(60)
+  // Only partners who are switched on (partners.active); a paused partner's listings are never searched.
+  const { data: liveP } = await db.from('partners').select('id').eq('active', true)
+  const live = (liveP || []).map((p: { id: string }) => p.id)
+  if ((src === 'any' || src === 'partner') && live.length) {
+    let q = db.from('partner_items').select('id,partner_id,title,maker,type,yards,price,currency,description,last_checked_at').eq('available', true).in('partner_id', live).limit(60)
     if (ws.length) q = q.or(orFilter(['title', 'maker', 'description'], ws))
     if (input.min_yards) q = q.gte('yards', input.min_yards as number)
     const { data } = await q
@@ -142,7 +145,7 @@ Deno.serve(async (req) => {
     const partnerIds = picks.map((p: { id: string }) => p.id).filter((id: string) => id.includes(':'))
     let partner_items: unknown[] = []
     if (partnerIds.length) {
-      const { data } = await db.from('partner_items').select('*, partners(name)').in('id', partnerIds)
+      const { data } = await db.from('partner_items').select('*, partners!inner(name, active)').in('id', partnerIds).eq('partners.active', true)
       partner_items = (data || []).map((r: Record<string, unknown> & { partners?: { name: string } }) => ({ ...r, partner_name: r.partners?.name }))
     }
 

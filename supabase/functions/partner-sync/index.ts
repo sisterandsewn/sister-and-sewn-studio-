@@ -80,8 +80,13 @@ Deno.serve(async (req) => {
   const result: Record<string, unknown> = {}
   const body = await req.json().catch(() => ({}))
   const skip: string[] = Array.isArray(body?.skip) ? body.skip : []
+  const { data: liveP } = await admin.from('partners').select('id').eq('active', true)
+  const live = new Set((liveP || []).map((p: { id: string }) => p.id))
+  if (!live.has('haines')) skip.push('haines')
+  if (!live.has('fabricland-folly')) skip.push('fabricland-folly')
   if (!skip.includes('haines')) { try { result.haines = await syncHaines(admin) } catch (e) { result.haines = String(e) } }
-  try { result.fabricland_folly = await syncEbay(admin) } catch (e) { result.fabricland_folly = String(e) }
+  if (skip.includes('fabricland-folly')) result.fabricland_folly = 'paused'
+  else { try { result.fabricland_folly = await syncEbay(admin) } catch (e) { result.fabricland_folly = String(e) } }
   // Anything not seen in this run has sold or been removed.
   for (const [pid, ok] of [['haines', typeof result.haines === 'number' && (result.haines as number) > 0], ['fabricland-folly', typeof result.fabricland_folly === 'number' && (result.fabricland_folly as number) > 0]] as const) {
     if (ok) await admin.from('partner_items').update({ available: false }).eq('partner_id', pid).lt('last_checked_at', started)

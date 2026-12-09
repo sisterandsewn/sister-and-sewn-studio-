@@ -465,3 +465,13 @@ grant execute on function public.client_view(text) to anon;
 -- products.variants: [{ "id": "44532733476963", "colourway": "Tequila", "kind": "yard" | "sample", "price": 165, "available": true }]
 alter table public.products add column if not exists variants jsonb;
 alter table public.exchange_lots add column if not exists variant_id text;
+
+-- 0012_pause_partners.sql
+-- Recirculation partners can be paused (partners.active = false) until they give permission.
+-- A paused partner's listings stay stored but are not shown to anyone in the Studio.
+drop policy if exists "trade read" on public.partner_items;
+create policy "trade read" on public.partner_items for select
+  using (is_trade() and exists (select 1 from public.partners p where p.id = partner_items.partner_id and p.active));
+
+-- Paused until Haines Collection and Fabricland Folly give permission.
+update public.partners set active = false where id in ('haines', 'fabricland-folly');
