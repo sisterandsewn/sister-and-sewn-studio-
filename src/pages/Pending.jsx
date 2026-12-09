@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 
 // Shown to anyone signed in who is not yet an approved trade member. No catalog data reaches this screen.
@@ -7,11 +7,22 @@ export default function Pending({ profile, onSaved }) {
   const [msg, setMsg] = useState('')
   const declined = profile?.trade_status === 'none'
 
+  // On arrival: approves Shopify trade customers at once, otherwise lets Sister & Sewn know someone is waiting.
+  useEffect(() => {
+    if (declined || !profile?.id) return
+    supabase.functions.invoke('trade-access', { body: { step: 'check' } }).then(({ data }) => {
+      if (data?.status === 'approved') window.location.reload()
+    })
+  }, [profile?.id, declined])
+
   async function save(e) {
     e.preventDefault()
     const { error } = await supabase.from('profiles').update(f).eq('id', profile.id)
     setMsg(error ? 'That did not save. Try again in a moment.' : 'Thank you. We will be in touch by email.')
-    if (!error) onSaved?.()
+    if (!error) {
+      supabase.functions.invoke('trade-access', { body: { step: 'details' } })
+      onSaved?.()
+    }
   }
 
   return (

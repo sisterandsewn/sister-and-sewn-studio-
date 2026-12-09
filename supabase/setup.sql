@@ -475,3 +475,7 @@ create policy "trade read" on public.partner_items for select
 
 -- Paused until Haines Collection and Fabricland Folly give permission.
 update public.partners set active = false where id in ('haines', 'fabricland-folly');
+
+-- 0013_signup_alerts.sql
+-- When Sister & Sewn was told about a new sign-up (trade-access function), so each designer is announced once.
+alter table public.profiles add column if not exists signup_alerted_at timestamptz;
