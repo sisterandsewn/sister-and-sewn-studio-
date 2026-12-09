@@ -31,13 +31,13 @@ async function isShopifyTrade(email: string): Promise<boolean | null> {
     const q = `email:"${email.replace(/["\\]/g, '')}"`
     const res = await fetch(`https://${SHOP}/admin/api/2026-10/graphql.json`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': token },
-      body: JSON.stringify({ query: 'query($q:String!){ customers(first:5, query:$q){ nodes{ email tags } } }', variables: { q } }),
+      body: JSON.stringify({ query: 'query($q:String!){ customers(first:5, query:$q){ nodes{ tags defaultEmailAddress{ emailAddress } } } }', variables: { q } }),
     })
     const data = await res.json()
     if (data.errors) return null
     const nodes = data.data?.customers?.nodes || []
-    return nodes.some((c: { email: string; tags: string[] }) =>
-      String(c.email || '').toLowerCase() === email.toLowerCase() && (c.tags || []).some((t) => /^trade\b/i.test(t.trim())))
+    return nodes.some((c: { defaultEmailAddress?: { emailAddress?: string }; tags: string[] }) =>
+      String(c.defaultEmailAddress?.emailAddress || '').toLowerCase() === email.toLowerCase() && (c.tags || []).some((t) => /^trade\b/i.test(t.trim())))
   } catch { return null }
 }
 
