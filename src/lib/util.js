@@ -59,6 +59,12 @@ export const byTheYard = (item) => item.src === 'exchange' && ['fabric', 'trim']
 export function priceUnit(item) {
   if (item.src === 'catalog') return item.type === 'Wallpaper' ? ' / linear yd' : ' / yd'
   if (byTheYard(item)) return ' / yd'
+  // A single piece of exactly one yard is priced per yard; under a yard, the price is for that piece.
+  if (item.src === 'exchange' && ['fabric', 'trim'].includes(item.category)) {
+    const y = Number(item.yards)
+    if (y === 1) return ' / yd'
+    if (y > 0 && y < 1) return ` for ${fmtYards(y)} yd`
+  }
   return ''
 }
 
@@ -71,7 +77,7 @@ export function fmtYards(y) {
 
 // A whole Trade Exchange fabric or trim sold as one piece: true when its price covers its full length.
 export const wholePiece = (item) => item.src === 'exchange' && ['fabric', 'trim'].includes(item.category)
-  && !byTheYard(item) && Number(item.yards) > 0
+  && !byTheYard(item) && Number(item.yards) > 1
 
 // The per-yard figure for a whole piece, so every remnant can be compared by the yard.
 export function perYard(item, amount) {
