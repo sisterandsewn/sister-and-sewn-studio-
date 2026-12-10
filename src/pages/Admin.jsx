@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { parseCSV, fmtDate } from '../lib/util.js'
@@ -137,6 +138,9 @@ export default function Admin() {
     <main>
       <h1>Admin</h1>
       <TradeAccess />
+      <p className="lbl">Stock check</p>
+      <p className="note"><Link to="/review">Go through the Trade Exchange and pillows</Link> and mark what has sold elsewhere.</p>
+
       <p className="lbl">Sister &amp; Sewn store</p>
       <button onClick={syncShopify}>Sync from Shopify</button>
       <p className="note">Reads the catalog and the Trade Exchange from Shopify. After the first run, Shopify sends every product and stock change here as it happens. Read only: nothing in the store is changed.</p>

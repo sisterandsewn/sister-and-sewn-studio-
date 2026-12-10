@@ -13,6 +13,7 @@ import Makers from './pages/Makers.jsx'
 import Collections from './pages/Collections.jsx'
 import Pillows from './pages/Pillows.jsx'
 import Pending from './pages/Pending.jsx'
+import Review from './pages/Review.jsx'
 import Calculator from './pages/Calculator.jsx'
 
 const Ctx = createContext(null)
@@ -166,6 +167,7 @@ export default function App() {
         <Route path="/calculate" element={<Calculator />} />
         <Route path="/desk" element={staff ? <Desk /> : <Navigate to="/" />} />
         <Route path="/admin" element={staff ? <Admin /> : <Navigate to="/" />} />
+        <Route path="/review" element={staff ? <Review /> : <Navigate to="/" />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
       <nav className="tabs">
