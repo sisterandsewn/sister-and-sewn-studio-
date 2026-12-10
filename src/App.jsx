@@ -102,7 +102,7 @@ export default function App() {
   const requestPillow = useCallback(async (lotId) => {
     const { error: e } = await supabase.rpc('request_pillow_reserve', { p_lot: lotId })
     await loadHolds()
-    return e ? e.message : 'Requested. We will confirm by email or here, usually the same business day. Once confirmed it is yours for 2 business days.'
+    return e ? e.message : 'Requested. We will confirm here in the Studio, usually the same business day. Once confirmed it is yours for 2 business days.'
   }, [loadHolds])
 
   // Sample and extra-yardage inquiries go to the Desk like any other request.
