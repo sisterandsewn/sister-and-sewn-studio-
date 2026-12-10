@@ -247,3 +247,19 @@ a.btn.pri:hover { background: var(--ink); border-color: var(--ink) }
 
 /* Stock check tabs */
 button.link.on { color: var(--ox); text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--gold) }
+
+/* Desktop sidebar: computers get a slim left rail; phones keep the bottom bar */
+aside.side { display: none }
+@media (min-width: 1024px) {
+  aside.side { display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; width: 208px; padding: 26px 28px; border-right: 1px solid var(--rule); background: var(--bg); z-index: 6 }
+  aside.side .brand { margin-bottom: 34px }
+  aside.side nav { display: flex; flex-direction: column }
+  aside.side nav a { font-family: var(--type); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); text-decoration: none; padding: 9px 0 }
+  aside.side nav a.active { color: var(--ink); font-weight: 500 }
+  aside.side nav a.active::before { content: ""; display: inline-block; width: 14px; height: 1px; background: var(--ox); vertical-align: middle; margin-right: 10px }
+  aside.side .side-tools { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--rule) }
+  .shell { padding-left: 208px }
+  .shell header.top .top-brand, .shell header.top .top-link { display: none }
+  .shell header.top { justify-content: flex-end }
+  nav.tabs { display: none }
+}

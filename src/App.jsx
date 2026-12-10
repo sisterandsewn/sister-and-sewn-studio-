@@ -138,8 +138,27 @@ export default function App() {
 
   return (
     <Ctx.Provider value={value}>
-      <header className="top">
+      {/* Computers: a slim left sidebar. Phones keep the bottom bar. */}
+      <aside className="side" aria-label="Studio sections">
         <NavLink to="/" className="brand">Sister &amp; Sewn<small>STUDIO</small></NavLink>
+        <nav>
+          <NavLink to="/" end>Today</NavLink>
+          <NavLink to="/ask">Ask</NavLink>
+          <NavLink to="/collections">Collections</NavLink>
+          <NavLink to="/exchange">Exchange</NavLink>
+          <NavLink to="/pillows">Pillows</NavLink>
+          <NavLink to="/projects">Projects</NavLink>
+          <NavLink to="/art">Art</NavLink>
+        </nav>
+        <nav className="side-tools">
+          <NavLink to="/calculate">Calculators</NavLink>
+          {staff && <NavLink to="/desk">Desk</NavLink>}
+          {staff && <NavLink to="/admin">Admin</NavLink>}
+        </nav>
+      </aside>
+      <div className="shell">
+      <header className="top">
+        <NavLink to="/" className="brand top-brand">Sister &amp; Sewn<small>STUDIO</small></NavLink>
         <span className="row" style={{ alignItems: 'center' }}>
           <label className="pricemode" title="Choose what prices show, for example when a client is looking at your screen">
             <span className="sr">Prices</span>
@@ -149,10 +168,10 @@ export default function App() {
               <option value="hidden">Hide prices</option>
             </select>
           </label>
-          <NavLink to="/art" className="quiet">Art</NavLink>
-          <NavLink to="/calculate" className="quiet">Calculators</NavLink>
-          {staff && <NavLink to="/desk" className="quiet">Desk</NavLink>}
-          {staff && <NavLink to="/admin" className="quiet">Admin</NavLink>}
+          <NavLink to="/art" className="quiet top-link">Art</NavLink>
+          <NavLink to="/calculate" className="quiet top-link">Calculators</NavLink>
+          {staff && <NavLink to="/desk" className="quiet top-link">Desk</NavLink>}
+          {staff && <NavLink to="/admin" className="quiet top-link">Admin</NavLink>}
           <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button>
         </span>
       </header>
@@ -173,6 +192,7 @@ export default function App() {
         <Route path="/review" element={staff ? <Review /> : <Navigate to="/" />} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
+      </div>
       <nav className="tabs">
         <NavLink to="/" end>Today</NavLink>
         <NavLink to="/ask">Ask</NavLink>
