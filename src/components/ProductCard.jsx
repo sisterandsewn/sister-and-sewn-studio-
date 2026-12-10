@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useStudio } from '../App.jsx'
 import Swatch from './Swatch.jsx'
 import OrderBox from './OrderBox.jsx'
-import { fmtDate, money, tradeTerms, priceUnit, perYard, fmtYards } from '../lib/util.js'
+import { fmtDate, money, tradeTerms, priceUnit, perYard, fmtYards, wholePiece, byTheYard } from '../lib/util.js'
 
 // "Tequila: raspberry red and saffron on butter yellow" lines become "Tequila · Kingfisher · ..."; a single colourway shows its colours.
 function colourLine(text) {
@@ -19,16 +19,28 @@ function Price({ item, mode }) {
   if (item.price == null || item.price === '') return <div className="meta">Price not provided</div>
   const unit = priceUnit(item)
   const t = tradeTerms(item)
+  const tradeOn = mode === 'trade' && t.kind === 'price'
+  // A whole remnant leads with its per-yard price; the piece price follows.
+  if (wholePiece(item)) {
+    return (
+      <div className="price">
+        {tradeOn && <div className="trade">{money(perYard(item, t.trade))} / yd <span>trade, {t.pct}% off</span></div>}
+        <div className="retail">{mode === 'trade' ? 'Retail ' : ''}{money(perYard(item, item.price))} / yd</div>
+        <div className="retail">Sold as one piece: {fmtYards(item.yards)} yd for {money(tradeOn ? t.trade : item.price)}{tradeOn ? ' trade' : ''}</div>
+      </div>
+    )
+  }
   return (
     <div className="price">
-      {mode === 'trade' && t.kind === 'price' && <div className="trade">{money(t.trade)}{unit} <span>trade, {t.pct}% off</span></div>}
+      {tradeOn && <div className="trade">{money(t.trade)}{unit} <span>trade, {t.pct}% off</span></div>}
       <div className="retail">{mode === 'trade' ? 'Retail ' : ''}{money(item.price)}{unit}</div>
-      {perYard(item, mode === 'trade' && t.kind === 'price' ? t.trade : item.price) &&
-        <div className="retail">{money(perYard(item, mode === 'trade' && t.kind === 'price' ? t.trade : item.price))} / yd{mode === 'trade' && t.kind === 'price' ? ' trade' : ''}</div>}
       {mode === 'trade' && t.kind === 'quote' && <div className="retail">Trade pricing by quote</div>}
     </div>
   )
 }
+
+// Yards on hand: stock count for pieces sold by the yard, otherwise the recorded length.
+const byTheYardYards = (item) => (byTheYard(item) && Number(item.quantity_available) > 0 ? Number(item.quantity_available) : Number(item.yards) || 0)
 
 // One product, Exchange piece or partner item. Every fact comes from the record.
 export default function ProductCard({ item, why, projectId, clientMode, onRemove }) {
@@ -66,7 +78,7 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
       <div>
         {src === 'catalog' && item.lead_time && !clientMode && <span className="badge">Made to order · {item.lead_time}</span>}
         {pillow && <span className="badge ok">{item.piece_size || 'Size not provided'}</span>}
-        {src === 'exchange' && !pillow && <span className="badge ok">{Number(item.yards) > 0 ? `${fmtYards(item.yards)} yd available` : item.piece_size || 'One piece'}</span>}
+        {src === 'exchange' && !pillow && <span className="badge ok">{byTheYardYards(item) > 0 ? `${fmtYards(byTheYardYards(item))} yd available` : item.piece_size || 'One piece'}</span>}
         {src === 'exchange' && !pillow && <span className="badge">Ready to ship</span>}
         {src === 'partner' && <span className="badge">Checked {fmtDate(item.last_checked_at)}</span>}
         {src === 'exchange' && /(^|; )studio-release-01(;|$)/.test(item.tags || '') && <span className="badge">Studio Release sale</span>}

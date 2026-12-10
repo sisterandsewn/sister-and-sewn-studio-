@@ -51,13 +51,14 @@ export function tradeTerms(item) {
   const pct = item.src === 'catalog' ? 20 : 10
   return { kind: 'price', pct, trade: Math.round(Number(item.price) * (100 - pct)) / 100 }
 }
-// Trade Exchange pieces sold by the yard carry the sold-by-the-yard tag; the price is per yard.
-export const byTheYard = (item) => /(^|; )sold-by-the-yard(;|$)/.test(item.tags || '')
+// A Trade Exchange fabric or trim is sold by the yard when it carries the sold-by-the-yard tag,
+// or when Shopify stocks it as several units (each unit is a yard). The price is then per yard.
+export const byTheYard = (item) => item.src === 'exchange' && ['fabric', 'trim'].includes(item.category)
+  && (/(^|; )sold-by-the-yard(;|$)/.test(item.tags || '') || Number(item.quantity_available) > 1)
 
 export function priceUnit(item) {
   if (item.src === 'catalog') return item.type === 'Wallpaper' ? ' / linear yd' : ' / yd'
-  if (item.src === 'exchange' && byTheYard(item)) return ' / yd'
-  if (item.src === 'exchange' && item.category !== 'pillow' && Number(item.yards) > 0) return ` for ${fmtYards(item.yards)} yd`
+  if (byTheYard(item)) return ' / yd'
   return ''
 }
 
@@ -68,9 +69,12 @@ export function fmtYards(y) {
   return frac ? `${whole || ''}${frac}` : String(Math.round(n * 100) / 100)
 }
 
-// A whole Exchange piece priced for its full length: the per-yard equivalent, for comparing.
+// A whole Trade Exchange fabric or trim sold as one piece: true when its price covers its full length.
+export const wholePiece = (item) => item.src === 'exchange' && ['fabric', 'trim'].includes(item.category)
+  && !byTheYard(item) && Number(item.yards) > 0
+
+// The per-yard figure for a whole piece, so every remnant can be compared by the yard.
 export function perYard(item, amount) {
-  if (item.src !== 'exchange' || byTheYard(item) || item.category === 'pillow') return null
-  const y = Number(item.yards)
-  return y > 1 ? Number(amount) / y : null
+  if (!wholePiece(item)) return null
+  return Number(amount) / Number(item.yards)
 }

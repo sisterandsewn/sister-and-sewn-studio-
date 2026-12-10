@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cartUrl, FABRIC_MIN_YARDS, WALLPAPER_MIN_YARDS } from '../lib/calc.js'
+import { byTheYard } from '../lib/util.js'
 
 const isHaines = (item) => /haines/i.test(String(item.maker || ''))
 
@@ -64,7 +65,7 @@ function CatalogOrder({ item, yards, onQuote }) {
 
 function ExchangeOrder({ item }) {
   const max = Math.max(1, Number(item.quantity_available) || 1)
-  const byYard = /(^|; )(sold-by-the-yard)(;|$)/.test(item.tags || '') && max > 1
+  const byYard = byTheYard(item) && max > 1
   const [qty, setQty] = useState(byYard ? max : 1)
   const n = Math.min(max, Math.max(1, Math.round(Number(qty) || 1)))
   return (
