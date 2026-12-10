@@ -51,7 +51,26 @@ export function tradeTerms(item) {
   const pct = item.src === 'catalog' ? 20 : 10
   return { kind: 'price', pct, trade: Math.round(Number(item.price) * (100 - pct)) / 100 }
 }
+// Trade Exchange pieces sold by the yard carry the sold-by-the-yard tag; the price is per yard.
+export const byTheYard = (item) => /(^|; )sold-by-the-yard(;|$)/.test(item.tags || '')
+
 export function priceUnit(item) {
-  if (item.src !== 'catalog') return ''
-  return item.type === 'Wallpaper' ? ' / linear yd' : ' / yd'
+  if (item.src === 'catalog') return item.type === 'Wallpaper' ? ' / linear yd' : ' / yd'
+  if (item.src === 'exchange' && byTheYard(item)) return ' / yd'
+  if (item.src === 'exchange' && item.category !== 'pillow' && Number(item.yards) > 0) return ` for ${fmtYards(item.yards)} yd`
+  return ''
+}
+
+// "5.75" -> "5¾", "2" -> "2"
+export function fmtYards(y) {
+  const n = Number(y); const whole = Math.floor(n); const f = Math.round((n - whole) * 4) / 4
+  const frac = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[f] || ''
+  return frac ? `${whole || ''}${frac}` : String(Math.round(n * 100) / 100)
+}
+
+// A whole Exchange piece priced for its full length: the per-yard equivalent, for comparing.
+export function perYard(item, amount) {
+  if (item.src !== 'exchange' || byTheYard(item) || item.category === 'pillow') return null
+  const y = Number(item.yards)
+  return y > 1 ? Number(amount) / y : null
 }

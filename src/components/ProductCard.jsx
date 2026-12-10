@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useStudio } from '../App.jsx'
 import Swatch from './Swatch.jsx'
 import OrderBox from './OrderBox.jsx'
-import { fmtDate, money, tradeTerms, priceUnit } from '../lib/util.js'
+import { fmtDate, money, tradeTerms, priceUnit, perYard } from '../lib/util.js'
 
 // "Tequila: raspberry red and saffron on butter yellow" lines become "Tequila · Kingfisher · ..."; a single colourway shows its colours.
 function colourLine(text) {
@@ -23,6 +23,8 @@ function Price({ item, mode }) {
     <div className="price">
       {mode === 'trade' && t.kind === 'price' && <div className="trade">{money(t.trade)}{unit} <span>trade, {t.pct}% off</span></div>}
       <div className="retail">{mode === 'trade' ? 'Retail ' : ''}{money(item.price)}{unit}</div>
+      {perYard(item, mode === 'trade' && t.kind === 'price' ? t.trade : item.price) &&
+        <div className="retail">{money(perYard(item, mode === 'trade' && t.kind === 'price' ? t.trade : item.price))} / yd{mode === 'trade' && t.kind === 'price' ? ' trade' : ''}</div>}
       {mode === 'trade' && t.kind === 'quote' && <div className="retail">Trade pricing by quote</div>}
     </div>
   )
@@ -44,7 +46,8 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
   const details = [
     src === 'catalog' && item.ground,
     src === 'catalog' && item.width_text && `${item.width_text} wide`,
-    item.scale && `${item.scale} scale`,
+    // Scale is shown only where a repeat backs it: many Trade Exchange records carry a scale with no repeat.
+    item.scale && (src !== 'exchange' || item.repeat) && `${item.scale} scale`,
     item.repeat && `repeat ${String(item.repeat).split(' (')[0]}`,
   ].filter(Boolean).join(' · ')
 
