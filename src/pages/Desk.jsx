@@ -47,6 +47,44 @@ function Request({ r, name, onDone }) {
   )
 }
 
+
+// Pillow reserve requests: approve to reserve it for 2 business days, or decline to free it.
+function PillowRequests() {
+  const { holds, items } = useStudio()
+  const [names, setNames] = useState({})
+  const [msg, setMsg] = useState('')
+  const pending = Object.values(holds).filter((h) => h.reason === 'pillow_requested' && new Date(h.ends_at) > new Date())
+  const ids = pending.map((h) => h.user_id).join(',')
+  useEffect(() => {
+    if (!ids) return
+    supabase.from('profiles').select('id, full_name, studio_name, email').in('id', ids.split(',')).then(({ data }) =>
+      setNames(Object.fromEntries((data || []).map((p) => [p.id, [p.full_name, p.studio_name].filter(Boolean).join(', ') || p.email]))))
+  }, [ids])
+  async function approve(lot) {
+    const { data, error } = await supabase.rpc('approve_pillow_reserve', { p_lot: lot })
+    setMsg(error ? error.message : `Reserved until ${fmtDate(data)}.`)
+  }
+  async function decline(lot) {
+    const { error } = await supabase.from('holds').delete().eq('lot_id', lot)
+    setMsg(error ? 'That did not go through.' : 'Declined. The pillow is available again.')
+  }
+  return (
+    <>
+      <p className="lbl">Pillow reserve requests · {pending.length}</p>
+      {pending.map((h) => (
+        <div className="task" key={h.lot_id}>
+          <span className="dot" />
+          <span style={{ flex: 1 }}>{items[h.lot_id]?.title || h.lot_id} <span className="note">{names[h.user_id] || 'A designer'} · lapses {fmtDate(h.ends_at)}</span></span>
+          <button className="link" onClick={() => approve(h.lot_id)}>Approve, 2 business days</button>
+          <button className="link" onClick={() => decline(h.lot_id)}>Decline</button>
+        </div>
+      ))}
+      {!pending.length && <p className="note">No pillow requests.</p>}
+      {msg && <p className="note" role="status">{msg}</p>}
+    </>
+  )
+}
+
 export default function Desk() {
   const [reqs, setReqs] = useState([])
   const [names, setNames] = useState({})
@@ -71,6 +109,7 @@ export default function Desk() {
     <main>
       <h1>The Desk</h1>
       <p className="note">Requests from designers. Draft with AI, edit, then send. Nothing reaches a designer until you approve it.</p>
+      <PillowRequests />
       <p className="lbl">Open requests · {open.length}</p>
       <div className="stack">{open.map((r) => <Request key={r.id} r={r} name={names[r.user_id]} onDone={load} />)}</div>
       {!open.length && <p className="note">No open requests.</p>}

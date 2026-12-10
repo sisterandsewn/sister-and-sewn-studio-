@@ -98,6 +98,13 @@ export default function App() {
     return e ? e.message : ''
   }, [loadHolds])
 
+  // Ready-to-ship pillows: the designer asks, staff approve in the Desk, then it is reserved 2 business days.
+  const requestPillow = useCallback(async (lotId) => {
+    const { error: e } = await supabase.rpc('request_pillow_reserve', { p_lot: lotId })
+    await loadHolds()
+    return e ? e.message : 'Requested. We will confirm by email or here, usually the same business day. Once confirmed it is yours for 2 business days.'
+  }, [loadHolds])
+
   // Sample and extra-yardage inquiries go to the Desk like any other request.
   const askDesk = useCallback(async (item, kind) => {
     const brief = kind === 'yardage' ? `Quote for more: ${item.title}` : kind === 'pillow' ? `Pillow quote: ${item.title}` : `Sample inquiry: ${item.title}`
@@ -117,8 +124,8 @@ export default function App() {
   const [priceMode, setPriceModeState] = useState(() => { try { return localStorage.getItem('ss-price-mode') || 'trade' } catch { return 'trade' } })
   const setPriceMode = useCallback((m) => { setPriceModeState(m); try { localStorage.setItem('ss-price-mode', m) } catch { /* private mode */ } }, [])
   const staff = profile && (profile.role === 'staff' || profile.role === 'admin')
-  const value = useMemo(() => ({ session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, askDesk, releaseHold, priceMode }),
-    [session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, askDesk, releaseHold, priceMode])
+  const value = useMemo(() => ({ session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, requestPillow, askDesk, releaseHold, priceMode }),
+    [session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, requestPillow, askDesk, releaseHold, priceMode])
 
   if (loc.pathname.startsWith('/c/')) return <Routes><Route path="/c/:token" element={<ClientView />} /></Routes>
   if (!configured) return <div className="center"><div><h1>Almost ready</h1><p className="note">Add the Supabase address and key to the environment settings. See README.md.</p></div></div>

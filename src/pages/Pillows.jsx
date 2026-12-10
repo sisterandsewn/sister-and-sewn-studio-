@@ -23,7 +23,7 @@ export default function Pillows() {
             <option value="">All sizes</option>{sizes.map((s) => <option key={s} value={s}>{s}</option>)}
           </select></div>
       </div>
-      <p className="note">Need more, or a different size? Request a quote and the Desk will see what can be made.</p>
+      <p className="note">Ask to reserve a pillow and we will confirm it, usually the same business day. Once confirmed it is yours for 2 business days. Need more, or a different size? Request a quote and the Desk will see what can be made.</p>
       <div className="grid" style={{ marginTop: 28 }}>{list.map((r) => <ProductCard key={r.id} item={r} />)}</div>
       {!list.length && <p className="note">Nothing matches. Try fewer words, or ask the Desk.</p>}
     </main>

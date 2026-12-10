@@ -30,7 +30,7 @@ function Price({ item, mode }) {
 
 // One product, Exchange piece or partner item. Every fact comes from the record.
 export default function ProductCard({ item, why, projectId, clientMode, onRemove }) {
-  const { holds, session, saveToProject, placeHold, askDesk, releaseHold, priceMode } = useStudio()
+  const { holds, session, saveToProject, placeHold, requestPillow, askDesk, releaseHold, priceMode } = useStudio()
   const [msg, setMsg] = useState('')
   const src = item.src
   const hold = holds[item.id]
@@ -49,6 +49,7 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
   ].filter(Boolean).join(' · ')
 
   async function save() { setMsg(await saveToProject(item.id, projectId) ? 'Saved' : 'Could not save') }
+  async function reserveIt() { setMsg(await requestPillow(item.id)) }
   async function holdIt() { const e = await placeHold(item.id); setMsg(e || '') }
   async function ask(kind) { setMsg(await askDesk(item, kind)) }
 
@@ -66,7 +67,9 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
         {src === 'exchange' && !pillow && <span className="badge">Ready to ship</span>}
         {src === 'partner' && <span className="badge">Checked {fmtDate(item.last_checked_at)}</span>}
         {src === 'exchange' && /(^|; )studio-release-01(;|$)/.test(item.tags || '') && <span className="badge">Studio Release sale</span>}
-        {held && <span className="badge">{mine ? 'Your hold' : 'Held'} until {fmtDate(hold.ends_at)}</span>}
+        {held && hold.reason === 'pillow_requested' && <span className="badge">{mine ? 'Reserve requested' : 'Reserve pending'}</span>}
+        {held && hold.reason === 'pillow' && <span className="badge">{mine ? 'Reserved for you' : 'Reserved'} until {fmtDate(hold.ends_at)}</span>}
+        {held && !String(hold.reason).startsWith('pillow') && <span className="badge">{mine ? 'Your hold' : 'Held'} until {fmtDate(hold.ends_at)}</span>}
       </div>
       {!clientMode && priceMode !== 'hidden' && <Price item={item} mode={priceMode} />}
       {why && <div className="why">{why}</div>}
@@ -80,6 +83,7 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
             <button className="link" onClick={() => ask('sample')}>Ask about a sample</button>
             <button className="link" onClick={() => ask('yardage')} title="Need more? More may be available, though not always.">Request a quote</button>
           </>}
+          {pillow && !held && !onRemove && <button className="link" onClick={reserveIt} title="We confirm, then it is yours for 2 business days.">Request to reserve</button>}
           {pillow && !onRemove && <button className="link" onClick={() => ask('pillow')} title="Need more, or a different size?">Request a quote</button>}
           {mine && <button className="link" onClick={() => releaseHold(item.id)}>Release</button>}
           {src === 'catalog' && /haines/i.test(String(item.maker || '')) && !onRemove && (!Array.isArray(item.variants) || !item.variants.length) &&
