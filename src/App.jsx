@@ -107,7 +107,7 @@ export default function App() {
 
   // Sample and extra-yardage inquiries go to the Desk like any other request.
   const askDesk = useCallback(async (item, kind) => {
-    const brief = kind === 'yardage' ? `Quote for more: ${item.title}` : kind === 'pillow' ? `Pillow quote: ${item.title}` : `Sample inquiry: ${item.title}`
+    const brief = kind === 'yardage' ? `Sourcing request, more of: ${item.title}` : kind === 'pillow' ? `Sourcing request, pillow: ${item.title}` : `Sample inquiry: ${item.title}`
     const { error: e } = await supabase.from('sourcing_requests').insert({ brief, shown_ids: [item.id] })
     if (e) return 'That did not send. Try again in a moment.'
     if (kind === 'pillow') return 'Sent to the Desk. We will let you know what we can make and the price.'

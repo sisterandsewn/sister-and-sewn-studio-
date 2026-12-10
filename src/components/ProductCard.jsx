@@ -81,10 +81,12 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
           </>}
           {src === 'exchange' && !pillow && !onRemove && <>
             <button className="link" onClick={() => ask('sample')}>Ask about a sample</button>
-            <button className="link" onClick={() => ask('yardage')} title="Need more? More may be available, though not always.">Request a quote</button>
+            {['fabric', 'trim'].includes(item.category) && item.product_url?.startsWith('https://') &&
+              <a href={item.product_url} target="_blank" rel="noreferrer" title="Trade members can make an offer on sisterandsewn.com.">Make an offer</a>}
+            <button className="link" onClick={() => ask('yardage')} title="More may be available, though not always.">Need more? Place a sourcing request</button>
           </>}
           {pillow && !held && !onRemove && <button className="link" onClick={reserveIt} title="We confirm, then it is yours for 2 business days.">Request to reserve</button>}
-          {pillow && !onRemove && <button className="link" onClick={() => ask('pillow')} title="Need more, or a different size?">Request a quote</button>}
+          {pillow && !onRemove && <button className="link" onClick={() => ask('pillow')} title="Another pillow like this, or a different size.">Need more? Place a sourcing request</button>}
           {mine && <button className="link" onClick={() => releaseHold(item.id)}>Release</button>}
           {src === 'catalog' && /haines/i.test(String(item.maker || '')) && !onRemove && (!Array.isArray(item.variants) || !item.variants.length) &&
             <button className="link" onClick={() => ask('yardage')}>Request a quote</button>}

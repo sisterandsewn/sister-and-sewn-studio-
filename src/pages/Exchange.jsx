@@ -34,7 +34,7 @@ export default function Exchange() {
             <option value={0}>Any yardage</option>{[2, 4, 6, 10].map((n) => <option key={n} value={n}>{n} yards</option>)}
           </select></div>
       </div>
-      <p className="note">Beautiful textiles deserve to be used. Repeats and direction can limit the usable cut. Holds last 3 business days, up to 3 at a time. Not every piece can be sampled, but ask: we can often arrange one. Need more? Request a quote. More may be available, though not always.</p>
+      <p className="note">Beautiful textiles deserve to be used. Repeats and direction can limit the usable cut. Holds last 3 business days, up to 3 at a time. Not every piece can be sampled, but ask: we can often arrange one. Need more? Place a sourcing request. More may be available, though not always.</p>
       <div className="grid" style={{ marginTop: 28 }}>{list.map((r) => <ProductCard key={r.id} item={r} />)}</div>
       {!list.length && <p className="note">Nothing matches. Try fewer words, or ask the Desk.</p>}
     </main>
