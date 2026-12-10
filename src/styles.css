@@ -252,7 +252,7 @@ button.link.on { color: var(--ox); text-decoration: underline; text-underline-of
 aside.side { display: none }
 @media (min-width: 1024px) {
   aside.side { display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; width: 208px; padding: 26px 28px; border-right: 1px solid var(--rule); background: var(--bg); z-index: 6 }
-  aside.side .brand { margin-bottom: 34px }
+  aside.side .brand { margin-bottom: 34px; white-space: nowrap; font-size: 22px }
   aside.side nav { display: flex; flex-direction: column }
   aside.side nav a { font-family: var(--type); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); text-decoration: none; padding: 9px 0 }
   aside.side nav a.active { color: var(--ink); font-weight: 500 }
