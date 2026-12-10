@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useStudio } from '../App.jsx'
 import Swatch from './Swatch.jsx'
 import OrderBox from './OrderBox.jsx'
-import { fmtDate, money, tradeTerms, priceUnit, perYard } from '../lib/util.js'
+import { fmtDate, money, tradeTerms, priceUnit, perYard, fmtYards } from '../lib/util.js'
 
 // "Tequila: raspberry red and saffron on butter yellow" lines become "Tequila · Kingfisher · ..."; a single colourway shows its colours.
 function colourLine(text) {
@@ -66,7 +66,7 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
       <div>
         {src === 'catalog' && item.lead_time && !clientMode && <span className="badge">Made to order · {item.lead_time}</span>}
         {pillow && <span className="badge ok">{item.piece_size || 'Size not provided'}</span>}
-        {src === 'exchange' && !pillow && <span className="badge ok">{item.yards ? `${item.yards} yd` : item.piece_size || 'One piece'}</span>}
+        {src === 'exchange' && !pillow && <span className="badge ok">{Number(item.yards) > 0 ? `${fmtYards(item.yards)} yd available` : item.piece_size || 'One piece'}</span>}
         {src === 'exchange' && !pillow && <span className="badge">Ready to ship</span>}
         {src === 'partner' && <span className="badge">Checked {fmtDate(item.last_checked_at)}</span>}
         {src === 'exchange' && /(^|; )studio-release-01(;|$)/.test(item.tags || '') && <span className="badge">Studio Release sale</span>}
