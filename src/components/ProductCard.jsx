@@ -75,23 +75,27 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
       {why && <div className="why">{why}</div>}
       {!clientMode && (
         <div className="acts">
-          {onRemove ? <button className="link" onClick={onRemove}>Remove</button> : <button className="link" onClick={save}>Save</button>}
-          {src === 'exchange' && !pillow && !held && !onRemove && <>
-            <button className="link" onClick={holdIt}>Hold 3 business days</button>
-          </>}
-          {src === 'exchange' && !pillow && !onRemove && <>
-            <button className="link" onClick={() => ask('sample')}>Ask about a sample</button>
-            {['fabric', 'trim'].includes(item.category) && item.product_url?.startsWith('https://') &&
-              <a href={item.product_url} target="_blank" rel="noreferrer" title="Trade members can make an offer on sisterandsewn.com.">Make an offer</a>}
-            <button className="link" onClick={() => ask('yardage')} title="More may be available, though not always.">Need more? Place a sourcing request</button>
-          </>}
-          {pillow && !held && !onRemove && <button className="link" onClick={reserveIt} title="We confirm, then it is yours for 2 business days.">Request to reserve</button>}
-          {pillow && !onRemove && <button className="link" onClick={() => ask('pillow')} title="Another pillow like this, or a different size.">Need more? Place a sourcing request</button>}
-          {mine && <button className="link" onClick={() => releaseHold(item.id)}>Release</button>}
-          {src === 'catalog' && /haines/i.test(String(item.maker || '')) && !onRemove && (!Array.isArray(item.variants) || !item.variants.length) &&
-            <button className="link" onClick={() => ask('yardage')}>Request a quote</button>}
-          {(item.product_url || item.listing_url)?.startsWith('https://') &&
-            <a href={item.product_url || item.listing_url} target="_blank" rel="noreferrer">{src === 'partner' ? `View at ${item.partner_name}` : 'View on sisterandsewn.com'}</a>}
+          {/* Two main actions stay visible; everything else sits under More. */}
+          <div className="acts-main">
+            {src === 'exchange' && !pillow && !held && !onRemove && <button className="link" onClick={holdIt}>Hold 3 business days</button>}
+            {pillow && !held && !onRemove && <button className="link" onClick={reserveIt} title="We confirm, then it is yours for 2 business days.">Request to reserve</button>}
+            {mine && <button className="link" onClick={() => releaseHold(item.id)}>Release</button>}
+            {onRemove ? <button className="link" onClick={onRemove}>Remove</button> : <button className="link" onClick={save}>Save</button>}
+          </div>
+          <details className="more">
+            <summary>More</summary>
+            <div className="more-list">
+              {src === 'exchange' && !pillow && !onRemove && <button className="link" onClick={() => ask('sample')}>Ask about a sample</button>}
+              {src === 'exchange' && !pillow && !onRemove && ['fabric', 'trim'].includes(item.category) && item.product_url?.startsWith('https://') &&
+                <a href={item.product_url} target="_blank" rel="noreferrer" title="Trade members can make an offer on sisterandsewn.com.">Make an offer</a>}
+              {src === 'exchange' && !onRemove &&
+                <button className="link" onClick={() => ask(pillow ? 'pillow' : 'yardage')} title="More may be available, though not always.">Need more? Place a sourcing request</button>}
+              {src === 'catalog' && /haines/i.test(String(item.maker || '')) && !onRemove && (!Array.isArray(item.variants) || !item.variants.length) &&
+                <button className="link" onClick={() => ask('yardage')}>Request a quote</button>}
+              {(item.product_url || item.listing_url)?.startsWith('https://') &&
+                <a href={item.product_url || item.listing_url} target="_blank" rel="noreferrer">{src === 'partner' ? `View at ${item.partner_name}` : 'View on sisterandsewn.com'}</a>}
+            </div>
+          </details>
         </div>
       )}
       {!clientMode && (src === 'catalog' || (src === 'exchange' && (!held || mine))) && <OrderBox item={item} onQuote={() => ask('yardage')} />}
