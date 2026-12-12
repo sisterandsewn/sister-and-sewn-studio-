@@ -23,7 +23,7 @@ export default function SignIn() {
       <div className="welcome-head">
         <h1 className="welcome-name">Sister &amp; Sewn</h1>
         <p className="welcome-studio">Studio</p>
-        <p className="welcome-lede">A sourcing companion for the interior design trade. Artist-led textiles and wallcoverings, the Exchange, and a desk that finds the rest.</p>
+        <p className="welcome-lede">The trade companion to sisterandsewn.com. Artist-led textiles and wallcoverings, the Exchange, and a desk that finds the rest.</p>
       </div>
       <div className="welcome-actions">
         {!open && state !== 'sent' && (

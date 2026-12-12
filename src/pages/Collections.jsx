@@ -6,10 +6,6 @@ import ProductCard from '../components/ProductCard.jsx'
 // Shopify collections that sort the shop rather than name a collection or maker.
 const GENERIC = /^(Shop All|Fabric|Wallpaper|Fabric By-The-Yard|Trade Exclusive|Ready-to-Ship.*|From .*|The D&D Collection|At Home .*|Custom Embroidery|Sewn for you|Pillow Inserts|The Exchange|The Trade Exchange)$/i
 
-// The photograph that opens sisterandsewn.com: the Founding Collection on the wall at the D&D Building.
-const HERO = 'https://cdn.shopify.com/s/files/1/0656/4678/8707/files/showroom-dd-wall.jpg?v=1792383569'
-const heroAt = (w) => `${HERO}&width=${w}`
-
 // Shopify's CDN resizes on request.
 function sized(url, w) {
   if (!/cdn\.shopify\.com|\/cdn\/shop\//.test(url)) return url
@@ -21,7 +17,7 @@ function sized(url, w) {
 // "DECOUPE × Sister & Sewn" reads as "DECOUPE" on a swatch label.
 const shortMaker = (m) => String(m || '').replace(/\s*×\s*Sister & Sewn$/, '') || 'Sister & Sewn'
 
-// The Studio's first screen: the collection as swatches, grouped by maker, the way it hangs in the showroom.
+// The Studio's first screen: a short opening that names the Studio as the trade companion to sisterandsewn.com, then the collection as swatches, grouped by maker.
 export default function Collections() {
   const { items } = useStudio()
   const [type, setType] = useState('Fabric')
@@ -70,15 +66,11 @@ export default function Collections() {
 
   return (
     <main className="collections">
-      <section className="hero" aria-label="The collection">
-        <img src={heroAt(1600)} srcSet={[800, 1200, 1600, 2000].map((w) => `${heroAt(w)} ${w}w`).join(', ')} sizes="(min-width: 1024px) calc(100vw - 240px), 100vw"
-          alt="Founding Collection fabrics hanging along the Sister & Sewn wall at the D&D Building, New York" fetchpriority="high" />
-        <div className="hero-text">
-          <p className="eyebrow">The Founding Collection · Studio Releases</p>
-          <h1>The collection</h1>
-          <p className="hero-lede">Artist-led fabric and wallpaper, made to order for the trade. The maker stays visible in the work.</p>
-        </div>
-      </section>
+      <header className="intro">
+        <p className="eyebrow">The trade companion to <a href="https://sisterandsewn.com" target="_blank" rel="noreferrer">sisterandsewn.com</a></p>
+        <h1>The collection</h1>
+        <p className="lede">Artist-led fabric and wallpaper, made to order. Browse by maker, save designs to your projects, and ask us for anything you cannot find.</p>
+      </header>
 
       <div className="tabline" role="group" aria-label="Fabric or wallpaper">
         {['Fabric', 'Wallpaper'].map((t) => (

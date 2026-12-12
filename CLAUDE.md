@@ -1,6 +1,6 @@
 # Sister & Sewn Studio
 
-A mobile-first web app (PWA) for interior designers: a sourcing companion for Sister & Sewn's artist-led textiles and wallcoverings, the Trade Exchange, and recirculation partners. It is not a shop. Designers buy on sisterandsewn.com (Shopify), which stays the store of record.
+A mobile-first web app (PWA) for interior designers: the trade companion to sisterandsewn.com, for Sister & Sewn's artist-led textiles and wallcoverings, the Trade Exchange, and recirculation partners. It is not a shop. Designers buy on sisterandsewn.com (Shopify), which stays the store of record.
 
 Stack: React + Vite (plain JavaScript), Supabase (Postgres, Auth, Storage, Edge Functions in Deno), Anthropic API for the AI Desk. Deployed as a static site (Vercel or Netlify).
 
