@@ -116,7 +116,11 @@ grant execute on function public.attach_order_lines(uuid) to service_role;
 create or replace function public.project_items_attach_orders() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  perform attach_order_lines((select owner_id from projects where id = new.project_id));
+  -- Never stop a designer saving a piece because of an order link.
+  begin
+    perform attach_order_lines((select owner_id from projects where id = new.project_id));
+  exception when others then null;
+  end;
   return new;
 end $$;
 drop trigger if exists project_items_attach_orders on public.project_items;
@@ -136,9 +140,13 @@ grant execute on function public.user_for_email(text) to service_role;
 create or replace function public.auth_users_link_orders() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if new.email is not null then
-    update shop_orders set user_id = new.id where user_id is null and email = lower(new.email);
-  end if;
+  -- Never stop a sign-up or sign-in because of an order link.
+  begin
+    if new.email is not null then
+      update shop_orders set user_id = new.id where user_id is null and email = lower(new.email);
+    end if;
+  exception when others then null;
+  end;
   return new;
 end $$;
 drop trigger if exists auth_users_link_orders on auth.users;
@@ -161,4 +169,4 @@ create policy "upload own request photos" on storage.objects for insert to authe
   with check (bucket_id = 'request-photos' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "read request photos" on storage.objects;
 create policy "read request photos" on storage.objects for select to authenticated
-  using (bucket_id = 'request-photos' and ((storage.foldername(name))[1] = auth.uid()::text or is_staff()));
+  using (bucket_id = 'request-photos' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_staff()));
