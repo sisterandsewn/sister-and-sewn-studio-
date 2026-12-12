@@ -263,3 +263,168 @@ aside.side { display: none }
   .shell header.top { justify-content: flex-end }
   nav.tabs { display: none }
 }
+
+/* ======================================================================
+   Direction 3 (Dec 2026): the look of sisterandsewn.com.
+   Linen ground, light Cormorant headings, Jost set in small tracked capitals,
+   espresso as the anchor colour, gold for rules, oxblood kept for small accents.
+   No typewriter face and no highlighter: everything reads as print.
+   ====================================================================== */
+:root {
+  --bg: light-dark(#F6F0E5, #1C1612);
+  --card: light-dark(#EFE6D6, #28201B);
+  --paper: light-dark(#FBF7EF, #231C17);
+  --espresso: #2A211C;
+  --cream: #FAF4E8;
+  --antique: #B89A6A;
+  --rule: light-dark(#DCCDB2, #463B33);
+  --type: Jost, system-ui, sans-serif;
+  --track: .2em;
+}
+body { font-weight: 300; font-size: 16.5px; letter-spacing: .005em }
+h1, h2, h3, .serif { font-weight: 400; letter-spacing: -.005em }
+h1 { font-size: clamp(42px, 7vw, 72px); font-weight: 300; line-height: 1.02 }
+h2 { font-size: clamp(28px, 3.6vw, 38px); font-weight: 400 }
+strong, b { font-weight: 500 }
+
+/* Small capitals: eyebrows, labels and the old typed labels all become the site's tracked Jost */
+.eyebrow { font-family: var(--type); font-size: 11px; font-weight: 400; letter-spacing: var(--track); text-transform: uppercase; color: var(--gold); margin: 0 0 14px }
+.tw { font-family: var(--type); font-size: 11px; font-weight: 400; letter-spacing: var(--track) }
+label { font-size: 10.5px; font-weight: 400; letter-spacing: var(--track); color: var(--gold) }
+.mk { font-size: 10.5px; font-weight: 400; letter-spacing: var(--track); margin-top: 14px }
+.lbl { font-size: 11px; font-weight: 400; letter-spacing: var(--track) }
+.hl { background: none; font-style: italic; font-weight: 300 }
+.quiet { font-size: 11px; font-weight: 400; letter-spacing: var(--track); color: var(--ink); border-bottom-color: var(--antique); padding-bottom: 4px }
+.quiet:hover { color: var(--ox) }
+.lede { font-weight: 400; font-size: clamp(19px, 2.2vw, 22px) }
+.note { font-size: 14.5px; line-height: 1.65 }
+.nophoto-note { font-family: var(--type); font-size: 10.5px; letter-spacing: var(--track); text-transform: uppercase }
+
+/* Buttons: espresso and cream, like the site's */
+button { font-size: 11px; font-weight: 400; letter-spacing: var(--track); border-color: var(--ink); border-radius: 0 }
+button.pri, a.btn.pri { background: var(--ink); border-color: var(--ink); color: var(--bg) }
+button.pri:hover, a.btn.pri:hover { background: var(--ox); border-color: var(--ox); color: var(--cream) }
+a.btn { font-size: 11px; font-weight: 400; letter-spacing: var(--track) }
+button.link { font-size: 11px; font-weight: 400; letter-spacing: var(--track) }
+.chips button, .order-choice button { border-radius: 0; font-size: 10.5px; letter-spacing: .16em }
+.cta { background: var(--espresso); color: var(--cream); font-weight: 400 }
+input, select, textarea { font-weight: 300; border-bottom-color: var(--rule) }
+input:focus, select:focus, textarea:focus { border-bottom-color: var(--ink); outline: none }
+input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--soft) 55%, transparent); font-style: italic; font-family: var(--serif); font-size: 1.05em }
+
+/* The wordmark: spaced serif capitals over a small ruled line, as on the site */
+.wordmark { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; line-height: 1 }
+.wordmark-name { font-family: var(--serif); font-weight: 400; font-size: 19px; letter-spacing: .26em; text-transform: uppercase; padding-left: .26em; white-space: nowrap }
+.wordmark-line { display: flex; align-items: center; gap: 9px; font-family: var(--type); font-size: 8.5px; font-weight: 400; letter-spacing: .42em; text-transform: uppercase; color: var(--gold); padding-left: .42em }
+.wordmark-line i { display: block; width: 16px; height: 1px; background: currentColor; opacity: .7 }
+.brand { text-decoration: none; color: inherit }
+
+/* Phones: a centred wordmark header, the bottom bar in tracked capitals */
+header.top { border-bottom-color: var(--rule); background: var(--bg) }
+nav.tabs { background: color-mix(in srgb, var(--paper) 92%, transparent); border-top-color: var(--rule) }
+nav.tabs a { font-family: var(--type); font-size: 9.5px; font-weight: 400; letter-spacing: .14em; color: var(--soft); padding: 15px 0 17px }
+nav.tabs a.active { color: var(--ink); font-weight: 500 }
+nav.tabs a.active::after { width: 14px; background: var(--antique) }
+@media (max-width: 600px) {
+  nav.tabs a { font-size: 8.5px; letter-spacing: .08em }
+  .wordmark-name { font-size: 16px; letter-spacing: .2em }
+}
+@media (max-width: 1023px) {
+  .shell header.top { display: grid; grid-template-columns: 1fr; justify-items: center; gap: 12px; padding: 18px 20px 12px }
+  .shell header.top > .row { justify-content: center; flex-wrap: wrap; gap: 6px 16px }
+}
+
+/* Computers: an espresso sidebar, the way the site frames itself with a dark band */
+@media (min-width: 1024px) {
+  aside.side { width: 232px; padding: 34px 30px 28px; background: var(--espresso); border-right: 0; color: var(--cream) }
+  aside.side .brand { margin: 0 0 46px; align-self: center }
+  aside.side .wordmark-name { font-size: 17px; letter-spacing: .24em; color: var(--cream) }
+  aside.side .wordmark-line { color: var(--antique) }
+  aside.side nav a { font-family: var(--type); font-size: 11px; font-weight: 400; letter-spacing: var(--track); color: rgb(250 244 232 / .62); padding: 11px 0; transition: color .2s }
+  aside.side nav a:hover { color: var(--cream) }
+  aside.side nav a.active { color: var(--cream); font-weight: 400 }
+  aside.side nav a.active::before { width: 18px; background: var(--antique); margin-right: 12px }
+  aside.side .side-tools { border-top-color: rgb(250 244 232 / .14) }
+  .shell { padding-left: 232px }
+  .shell header.top { max-width: none; padding: 18px 48px 14px; border-bottom-color: var(--rule) }
+  main { padding-left: 48px; padding-right: 48px; max-width: 1320px }
+}
+
+/* Records, notes and cards on Today and Projects: hairlines, no dashes or rounded corners */
+.record { background: var(--paper); border: 1px solid var(--rule); padding: 22px 26px }
+.record-head { border-bottom: 1px solid var(--rule) }
+.archive { background: var(--paper); border: 1px solid var(--rule); border-radius: 0 }
+.fld { font-family: var(--type); font-weight: 400; font-size: 13px }
+.archive input, .archive select, .archive textarea { font-family: inherit }
+.tagx { font-family: var(--type); font-size: 11px; letter-spacing: .06em }
+.letter, .panel { background: var(--paper); border: 1px solid var(--rule) }
+.askline { border-bottom-color: var(--rule) }
+.askline input { font-weight: 400 }
+.question { font-weight: 300 }
+
+/* Product cards: a quieter caption under the swatch */
+.card h3 { font-size: 22px; font-weight: 400; margin-top: 6px }
+.card .meta { font-size: 13.5px }
+.card .img { background: var(--card) }
+.badge { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; border-bottom: 0; padding: 4px 8px; background: var(--card); color: var(--soft) }
+.badge.ok { background: color-mix(in srgb, var(--ok) 12%, transparent) }
+.price .trade { font-weight: 400 }
+.price .trade span { font-size: 10px; letter-spacing: .14em }
+
+/* Collections, the first screen */
+.collections { padding-top: 0; max-width: none }
+.hero { position: relative; margin: 0 calc(-1 * max(5vw, 20px)); height: min(62vh, 560px); min-height: 360px; overflow: hidden; background: var(--espresso) }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42% }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(28 20 16 / .78) 0%, rgb(28 20 16 / .42) 46%, rgb(28 20 16 / .05) 78%), linear-gradient(0deg, rgb(28 20 16 / .35), transparent 40%) }
+.hero-text { position: absolute; z-index: 1; left: max(5vw, 20px); bottom: clamp(32px, 7vh, 64px); max-width: 520px; color: var(--cream) }
+.hero-text .eyebrow { color: var(--antique) }
+.hero-text h1 { color: var(--cream); font-size: clamp(48px, 7vw, 84px) }
+.hero-lede { font-family: var(--serif); font-size: clamp(18px, 2vw, 21px); line-height: 1.45; margin: 16px 0 0; color: rgb(250 244 232 / .86) }
+@media (min-width: 1024px) { .hero { margin: 0 -48px } .hero-text { left: 56px } }
+
+.tabline { display: flex; justify-content: center; gap: 40px; margin: 40px 0 0; border-bottom: 1px solid var(--rule) }
+.tabline button { border: 0; background: none; padding: 0 2px 14px; min-height: 0; color: var(--soft); position: relative }
+.tabline button:hover { background: none; color: var(--ink) }
+.tabline button.on { color: var(--ink) }
+.tabline button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--ink) }
+
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 44px 0 18px }
+.section-head .eyebrow { margin: 0 }
+.maker-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(132px, 1fr); gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; scrollbar-width: thin }
+.maker-tile { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 0; min-height: 0; padding: 0; border: 0; background: none; text-transform: none; letter-spacing: 0; scroll-snap-align: start; color: var(--ink) }
+.maker-tile:hover { background: none; color: var(--ink) }
+.tile-swatch, .tile-swatches { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; background: var(--card); outline: 1px solid transparent; outline-offset: 4px; transition: outline-color .25s }
+.tile-swatch img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s ease }
+.maker-tile:hover .tile-swatch img { transform: scale(1.04) }
+.tile-swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--rule) }
+.tile-swatches img { width: 100%; height: 100%; object-fit: cover; display: block; aspect-ratio: 1 }
+.maker-tile.on .tile-swatch, .maker-tile.on .tile-swatches { outline-color: var(--ink) }
+.tile-name { font-family: var(--serif); font-size: 19px; line-height: 1.15; margin-top: 12px }
+.tile-count { font-family: var(--type); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--soft); margin-top: 4px }
+.maker-tile.on .tile-name { font-style: italic }
+
+.filterbar { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 24px; align-items: end; margin: 40px 0 8px; padding-top: 24px; border-top: 1px solid var(--rule) }
+.filter-n { margin: 0 0 12px; font-family: var(--type); font-size: 10.5px; letter-spacing: var(--track); text-transform: uppercase; color: var(--soft); white-space: nowrap }
+@media (max-width: 600px) { .filterbar { grid-template-columns: 1fr; gap: 14px } .filter-n { margin: 0 } }
+
+.maker-group { margin-top: 72px }
+.group-head { text-align: center; margin-bottom: 32px }
+.group-head h2 { font-size: clamp(32px, 4.4vw, 46px); font-weight: 300 }
+.group-head .eyebrow { margin: 10px 0 0 }
+.grid.swatches { grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 44px 22px }
+.grid.swatches .card .img { aspect-ratio: 1 }
+@media (max-width: 600px) { .grid.swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 12px } }
+
+/* Page openings elsewhere: an eyebrow over a light serif title */
+main > .eyebrow:first-child { margin-top: 18px }
+
+/* Today's lead story, in words */
+.lead-text { margin-top: 72px; padding: 44px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule); max-width: 860px }
+.lead-text .lead-title { font-size: clamp(32px, 5vw, 52px); font-weight: 300; margin-top: 0 }
+.lead-text .quiet { display: inline-block; margin-top: 22px }
+
+/* The welcome screen, in the same type */
+.welcome-name { font-weight: 400; letter-spacing: .12em; text-transform: uppercase; font-size: clamp(34px, 4.4vw, 52px); color: var(--ink) }
+.welcome-studio { color: var(--gold); letter-spacing: .5em; font-size: 11px; font-weight: 400; display: flex; align-items: center; justify-content: center; gap: 14px }
+.welcome-studio::before, .welcome-studio::after { content: ""; width: 28px; height: 1px; background: currentColor; opacity: .7 }
+.welcome-enter { font-weight: 400; background: var(--ink); border-color: var(--ink) }

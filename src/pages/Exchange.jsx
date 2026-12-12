@@ -20,7 +20,8 @@ export default function Exchange() {
 
   return (
     <main>
-      <h1>The Trade <span className="hl">Exchange</span></h1>
+      <p className="eyebrow">Remnants · Wallpaper · Trim</p>
+      <h1>The <span className="hl">Exchange</span></h1>
       <p className="lede">Remnants of fabric, wallpaper and trim, measured by our team and ready to ship.</p>
       <div className="chips" role="group" aria-label="What to show">
         {VIEWS.map(([v, label]) => (

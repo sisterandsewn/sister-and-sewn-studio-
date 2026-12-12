@@ -5,7 +5,8 @@ import { supabase } from '../lib/supabase.js'
 import ProductCard from '../components/ProductCard.jsx'
 import { fmtDate, orderBy, today } from '../lib/util.js'
 
-// Today reads like the first pages of a magazine: one lead story, what needs you, then the newest pieces.
+// Today reads like the first pages of a magazine: what needs you, a lead story in words, then the newest pieces.
+// The lead story shows no photo: its collection image is a working shot, not the showroom look of the site.
 export default function Today() {
   const { items, projects, holds, session, addItems } = useStudio()
   const [replies, setReplies] = useState([])
@@ -76,10 +77,11 @@ export default function Today() {
       </section>
 
       {lead && (
-        <a className="lead" href={lead.url} target="_blank" rel="noreferrer" style={{ marginTop: 72 }}>
-          {lead.image_url && <img src={lead.image_url} alt="" />}
-          <h2 className="lead-title" style={{ fontSize: 'clamp(30px, 5vw, 48px)' }}>{lead.title}</h2>
+        <a className="lead lead-text" href={lead.url} target="_blank" rel="noreferrer">
+          <p className="eyebrow">From sisterandsewn.com</p>
+          <h2 className="lead-title">{lead.title}</h2>
           {lead.summary && <p className="lede">{lead.summary}</p>}
+          <span className="quiet">Read on the site</span>
         </a>
       )}
 

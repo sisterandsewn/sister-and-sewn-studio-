@@ -14,6 +14,7 @@ export default function Pillows() {
 
   return (
     <main>
+      <p className="eyebrow">Sewn in house</p>
       <h1>Ready-to-ship <span className="hl">pillows</span></h1>
       <p className="lede">Sewn in house from designer fabrics. Most are one of one.</p>
       <div className="row" style={{ margin: '24px 0 8px' }}>
