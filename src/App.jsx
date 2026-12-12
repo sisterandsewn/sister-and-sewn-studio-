@@ -15,6 +15,9 @@ import Pillows from './pages/Pillows.jsx'
 import Pending from './pages/Pending.jsx'
 import Review from './pages/Review.jsx'
 import Art from './pages/Art.jsx'
+
+// The Art section is off for now (Dec 2026). Set to true to bring back its tab, header link and page.
+const SHOW_ART = false
 import Calculator from './pages/Calculator.jsx'
 
 const Ctx = createContext(null)
@@ -148,7 +151,7 @@ export default function App() {
           <NavLink to="/exchange">Exchange</NavLink>
           <NavLink to="/pillows">Pillows</NavLink>
           <NavLink to="/projects">Projects</NavLink>
-          <NavLink to="/art">Art</NavLink>
+          {SHOW_ART && <NavLink to="/art">Art</NavLink>}
         </nav>
         <nav className="side-tools">
           <NavLink to="/calculate">Calculators</NavLink>
@@ -168,7 +171,7 @@ export default function App() {
               <option value="hidden">Hide prices</option>
             </select>
           </label>
-          <NavLink to="/art" className="quiet top-link">Art</NavLink>
+          {SHOW_ART && <NavLink to="/art" className="quiet top-link">Art</NavLink>}
           <NavLink to="/calculate" className="quiet top-link">Calculators</NavLink>
           {staff && <NavLink to="/desk" className="quiet top-link">Desk</NavLink>}
           {staff && <NavLink to="/admin" className="quiet top-link">Admin</NavLink>}
@@ -186,7 +189,7 @@ export default function App() {
         <Route path="/collections" element={<Collections />} />
         <Route path="/makers" element={<Makers />} />
         <Route path="/calculate" element={<Calculator />} />
-        <Route path="/art" element={<Art />} />
+        {SHOW_ART && <Route path="/art" element={<Art />} />}
         <Route path="/desk" element={staff ? <Desk /> : <Navigate to="/" />} />
         <Route path="/admin" element={staff ? <Admin /> : <Navigate to="/" />} />
         <Route path="/review" element={staff ? <Review /> : <Navigate to="/" />} />
