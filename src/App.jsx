@@ -18,8 +18,9 @@ import Art from './pages/Art.jsx'
 
 // The Art section is off for now (Dec 2026). Set to true to bring back its tab, header link and page.
 const SHOW_ART = false
-// Makers kept off the Studio until they say yes (Haines Collection, Fabricland Folly). Remove a name to bring its designs back.
-const PAUSED_MAKERS = /haines|fabricland/i
+// Makers kept off the Studio until they say yes (Fabricland Folly). Remove a name to bring its designs back.
+// Haines Collection stays: Sister & Sewn represents those designs (Cassidy, Dec 12 2026).
+const PAUSED_MAKERS = /fabricland/i
 import Calculator from './pages/Calculator.jsx'
 import Wordmark from './components/Wordmark.jsx'
 
