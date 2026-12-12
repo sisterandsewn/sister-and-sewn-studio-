@@ -170,3 +170,11 @@ create policy "upload own request photos" on storage.objects for insert to authe
 drop policy if exists "read request photos" on storage.objects;
 create policy "read request photos" on storage.objects for select to authenticated
   using (bucket_id = 'request-photos' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_staff()));
+
+-- Only signed-in designers can call the two order actions; trigger functions are not callable over the API.
+revoke execute on function public.set_order_line_project(text, uuid) from public, anon;
+revoke execute on function public.mark_memo_arrived(text, boolean) from public, anon;
+grant execute on function public.set_order_line_project(text, uuid) to authenticated, service_role;
+grant execute on function public.mark_memo_arrived(text, boolean) to authenticated, service_role;
+revoke execute on function public.project_items_attach_orders() from public, anon, authenticated;
+revoke execute on function public.auth_users_link_orders() from public, anon, authenticated;
