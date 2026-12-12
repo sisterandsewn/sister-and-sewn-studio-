@@ -4,8 +4,8 @@
   "description": "A sourcing companion for interior designers, from Sister & Sewn.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAF4E8",
-  "theme_color": "#FAF4E8",
+  "background_color": "#2A211C",
+  "theme_color": "#F6F0E5",
   "icons": [
     {
       "src": "/icon-192.png",
