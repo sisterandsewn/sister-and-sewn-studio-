@@ -4,10 +4,11 @@ import { useStudio } from '../App.jsx'
 import { supabase } from '../lib/supabase.js'
 import ProductCard from '../components/ProductCard.jsx'
 import { fmtDate, orderBy, today } from '../lib/util.js'
+import { lineName, lineStatus, orderLines } from '../lib/orders.js'
 
 // Today reads like the first pages of a magazine: one lead story, what needs you, then the newest pieces.
 export default function Today() {
-  const { items, projects, holds, session, addItems } = useStudio()
+  const { items, projects, holds, session, addItems, orders } = useStudio()
   const [replies, setReplies] = useState([])
   const [stories, setStories] = useState([])
   const [q, setQ] = useState('')
@@ -41,6 +42,15 @@ export default function Today() {
   }
   for (const h of Object.values(holds)) {
     if (h.user_id === session.user.id && items[h.lot_id]) tasks.push([new Date(h.ends_at), `${items[h.lot_id].title} · ${items[h.lot_id].maker || 'The Exchange'}`, items[h.lot_id], `Hold ends ${fmtDate(h.ends_at)}`])
+  }
+  // Orders and memos: what is on its way, and what arrived in the last three days.
+  for (const l of orderLines(orders)) {
+    const st = lineStatus(l)
+    const proj = projects.find((p) => p.id === l.project_id)
+    const where = proj ? ` · ${proj.name}` : ''
+    const it = l.item_id ? items[l.item_id] : null
+    if (st.step === 'shipped') tasks.push([new Date(st.ship?.estimated_at || Date.now()), `${lineName(l)}${where}`, it, l.is_memo ? `Memo ${st.label.toLowerCase()}` : st.label])
+    else if (st.step === 'delivered' && st.date && (Date.now() - new Date(st.date)) / 864e5 <= 3) tasks.push([new Date(st.date), `${lineName(l)}${where}`, it, st.label])
   }
   tasks.sort((a, b) => a[0] - b[0])
 

@@ -9,6 +9,19 @@ function Request({ r, name, onDone }) {
   const [reply, setReply] = useState(r.reply || '')
   const [options, setOptions] = useState(r.option_ids || [])
   const [state, setState] = useState('')
+  const [photo, setPhoto] = useState('')
+  const [find, setFind] = useState('')
+  const looking = r.kind === 'looking_for'
+
+  // Request photos are private: staff see them through a link that lasts an hour.
+  useEffect(() => {
+    if (!r.photo_path) return
+    supabase.storage.from('request-photos').createSignedUrl(r.photo_path, 3600).then(({ data }) => setPhoto(data?.signedUrl || ''))
+  }, [r.photo_path])
+
+  const q = find.trim().toLowerCase()
+  const found = q.length < 2 ? [] : Object.values(items)
+    .filter((it) => it.src === 'exchange' && !options.includes(it.id) && `${it.title} ${it.maker || ''} ${it.colour || ''}`.toLowerCase().includes(q)).slice(0, 6)
 
   async function draft() {
     setState('Drafting…')
@@ -25,23 +38,35 @@ function Request({ r, name, onDone }) {
     }).eq('id', r.id)
     setState(error ? 'That did not send.' : 'Sent.'); if (!error) onDone()
   }
+  async function close() {
+    const { error } = await supabase.from('sourcing_requests').update({ status: 'closed' }).eq('id', r.id)
+    setState(error ? 'That did not save.' : 'Closed.'); if (!error) onDone()
+  }
 
   return (
     <section className="panel">
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <strong style={{ fontWeight: 500 }}>{name || 'A designer'}</strong>
-        <span className="badge">{r.status.replace('_', ' ')}</span>
+        <strong style={{ fontWeight: 500 }}>{name || 'A designer'}{looking ? ' · Looking for' : ''}</strong>
+        <span className="badge">{r.status.replace('_', ' ')}{r.keep_watching ? ', keep watching' : ''}</span>
       </div>
       <p className="serif" style={{ fontSize: 24, fontStyle: 'italic', margin: '10px 0' }}>{r.brief}</p>
-      <p className="tw" style={{ color: 'var(--soft)' }}>{[r.projects?.name || 'No project', r.needed_by && `needed by ${fmtDate(r.needed_by + 'T12:00')}`, r.quantity, r.budget].filter(Boolean).join(' · ')}</p>
+      <p className="tw" style={{ color: 'var(--soft)' }}>{[r.projects?.name || 'No project', r.colours, r.needed_by && `needed by ${fmtDate(r.needed_by + 'T12:00')}`, r.quantity, r.budget].filter(Boolean).join(' · ')}</p>
+      {photo && <a href={photo} target="_blank" rel="noreferrer"><img src={photo} alt="The designer's photo" style={{ maxWidth: 220, maxHeight: 220, objectFit: 'cover', display: 'block', marginTop: 8 }} /></a>}
       {r.open_to?.length > 0 && <p className="note">Open to: {r.open_to.join(', ')}</p>}
-      {options.length > 0 && <p className="note">Options: {options.map((id) => items[id]?.title || id).join(' · ')}</p>}
+      {options.length > 0 && <div className="note">Options: {options.map((id) => (
+        <span key={id} style={{ marginRight: 12 }}>{items[id]?.title || id} <button className="link" onClick={() => setOptions((l) => l.filter((x) => x !== id))} aria-label={`Remove ${items[id]?.title || id}`}>remove</button></span>))}</div>}
+      <label htmlFor={`f-${r.id}`}>Add an Exchange piece</label>
+      <input id={`f-${r.id}`} value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search the Exchange by name, maker or colour" />
+      {found.map((it) => <div className="task" key={it.id}><span className="dot" /><span style={{ flex: 1 }}>{it.title} <span className="note">{it.maker || 'The Exchange'}</span></span>
+        <button className="link" onClick={() => { setOptions((l) => [...l, it.id]); setFind('') }}>Add</button></div>)}
       <label htmlFor={`r-${r.id}`}>Reply</label>
       <textarea id={`r-${r.id}`} rows={5} value={reply} onChange={(e) => setReply(e.target.value)} />
       <div className="row" style={{ marginTop: 12 }}>
         <button onClick={draft}>Draft with AI</button>
         <button className="pri" onClick={send}>Approve and send</button>
+        {looking && <button onClick={close}>Close</button>}
       </div>
+      {looking && r.keep_watching && r.status === 'options_sent' && <p className="note">Still watching. When a new piece comes in that fits, add it above and send again. The designer sees it on Today.</p>}
       {state && <p className="note" role="status">{state}</p>}
     </section>
   )

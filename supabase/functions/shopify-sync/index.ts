@@ -9,6 +9,8 @@
 //   SHOPIFY_CLIENT_ID       from the Dev Dashboard app (Settings)
 //   SHOPIFY_CLIENT_SECRET   from the Dev Dashboard app (Settings). Also used to check that webhook calls really come from Shopify.
 // The app needs the read_products and read_inventory scopes and must be installed on the store.
+// Orders and memos (Projects and Today) also need read_orders. Without it the catalog still syncs, and the
+// order step reports that it could not read orders.
 // Deploy with "Verify JWT" turned off: Shopify's calls carry a signature, not a Supabase sign-in. This function checks both itself.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
 
@@ -143,6 +145,102 @@ function mapProduct(p: P) {
   }
 }
 
+
+// ---------- Orders and memos (needs read_orders) ----------
+// Copies each website order with its lines and shipments, read only. Shopify keeps carrier tracking up to date
+// (in transit, delivered), so the Studio shows what Shopify knows and nobody marks anything by hand.
+const ORDER_FIELDS = `
+  id legacyResourceId name email createdAt cancelledAt displayFinancialStatus displayFulfillmentStatus
+  lineItems(first: 100) { nodes { id title variantTitle quantity variant { legacyResourceId title product { legacyResourceId } } } }
+  fulfillments(first: 20) { id displayStatus createdAt inTransitAt deliveredAt estimatedDeliveryAt
+    trackingInfo(first: 5) { company number url }
+    fulfillmentLineItems(first: 100) { nodes { quantity lineItem { id } } } }`
+
+const legacy = (gid: string) => String(gid || '').split('/').pop() || ''
+// A memo is a sample line (the website's "Sample" order type) or a memo box the team adds to a draft order.
+const isMemo = (title: string, variantTitle: string | null) => /\b(sample|memo)\b/i.test(`${variantTitle || ''} ${title}`)
+
+async function saveOrder(db: ReturnType<typeof admin>, o: P) {
+  if (!o) return 'ignored'
+  const email = (txt(o.email) || '').toLowerCase() || null
+  let userId: string | null = null
+  if (email) {
+    // The Studio sign-in email (auth.users), never profiles.email, which designers can edit.
+    const { data } = await db.rpc('user_for_email', { p_email: email })
+    userId = data || null
+  }
+  const orderId = String(o.legacyResourceId)
+  if (!userId) { // keep a link that staff made by hand
+    const { data: prev } = await db.from('shop_orders').select('user_id').eq('id', orderId).maybeSingle()
+    userId = prev?.user_id || null
+  }
+  const { error } = await db.from('shop_orders').upsert({
+    id: orderId, name: o.name, email, user_id: userId, placed_at: o.createdAt,
+    financial_status: o.displayFinancialStatus, fulfillment_status: o.displayFulfillmentStatus,
+    cancelled_at: o.cancelledAt, updated_at: new Date().toISOString(),
+  }, { onConflict: 'id' })
+  if (error) throw new Error(error.message)
+
+  const shipped: Record<string, number> = {}
+  const shipments = (o.fulfillments || []).map((f: P) => {
+    const lines = (f.fulfillmentLineItems?.nodes || []).map((n: P) => { const id = legacy(n.lineItem?.id); shipped[id] = (shipped[id] || 0) + Number(n.quantity || 0); return id })
+    const t = (f.trackingInfo || [])[0] || {}
+    return {
+      id: legacy(f.id), order_id: orderId, status: f.displayStatus, carrier: txt(t.company), tracking_number: txt(t.number),
+      tracking_url: /^https:\/\//.test(t.url || '') ? t.url : null,
+      shipped_at: f.createdAt, in_transit_at: f.inTransitAt, delivered_at: f.deliveredAt, estimated_at: f.estimatedDeliveryAt, line_ids: lines,
+    }
+  })
+
+  // Studio records by variant: Exchange pieces carry their variant id; catalog designs list theirs in variants.
+  const productIds = (o.lineItems?.nodes || []).map((l: P) => l.variant?.product?.legacyResourceId).filter(Boolean).map(String)
+  const known = new Set<string>()
+  if (productIds.length) {
+    const [{ data: ps }, { data: es }] = await Promise.all([
+      db.from('products').select('id').in('id', productIds.map((id) => 'p' + id)),
+      db.from('exchange_lots').select('id').in('id', productIds.map((id) => 'e' + id)),
+    ])
+    for (const r of [...(ps || []), ...(es || [])]) known.add(r.id)
+  }
+  const { data: existing } = await db.from('shop_order_lines').select('id, project_id, project_set_by_designer, arrived_at').eq('order_id', orderId)
+  const keep = Object.fromEntries((existing || []).map((r: P) => [r.id, r]))
+  const lines = (o.lineItems?.nodes || []).map((l: P) => {
+    const id = legacy(l.id)
+    const pid = l.variant?.product?.legacyResourceId ? String(l.variant.product.legacyResourceId) : null
+    const itemId = pid ? (known.has('e' + pid) ? 'e' + pid : known.has('p' + pid) ? 'p' + pid : null) : null
+    return {
+      id, order_id: orderId, variant_id: l.variant?.legacyResourceId ? String(l.variant.legacyResourceId) : null, item_id: itemId,
+      title: l.title, variant_title: txt(l.variantTitle), quantity: num(l.quantity), is_memo: isMemo(l.title, l.variantTitle),
+      shipped_qty: shipped[id] || 0,
+      // What the designer chose stays as they set it.
+      project_id: keep[id]?.project_id ?? null, project_set_by_designer: keep[id]?.project_set_by_designer ?? false, arrived_at: keep[id]?.arrived_at ?? null,
+    }
+  })
+  if (lines.length) { const r = await db.from('shop_order_lines').upsert(lines, { onConflict: 'id' }); if (r.error) throw new Error(r.error.message) }
+  if (shipments.length) { const r = await db.from('shop_shipments').upsert(shipments, { onConflict: 'id' }); if (r.error) throw new Error(r.error.message) }
+  if (userId) await db.rpc('attach_order_lines', { p_user: userId })
+  return 'order'
+}
+
+async function saveOrderById(db: ReturnType<typeof admin>, gid: string) {
+  const d = await gql(`query($id: ID!) { order(id: $id) { ${ORDER_FIELDS} } }`, { id: gid })
+  return await saveOrder(db, d.order)
+}
+
+// Orders from the last 60 days (all that read_orders allows). Safe to run again.
+async function syncOrders() {
+  const db = admin()
+  const since = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10)
+  let after: string | null = null, count = 0
+  for (let page = 0; page < 50; page++) {
+    const d = await gql(`query($after: String, $q: String) { orders(first: 25, after: $after, query: $q, sortKey: CREATED_AT) { pageInfo { hasNextPage endCursor } nodes { ${ORDER_FIELDS} } } }`, { after, q: `created_at:>=${since}` })
+    for (const o of d.orders.nodes) { await saveOrder(db, o); count++ }
+    if (!d.orders.pageInfo.hasNextPage) break
+    after = d.orders.pageInfo.endCursor
+  }
+  return count
+}
+
 // ---------- Saving ----------
 async function saveOne(db: ReturnType<typeof admin>, p: P) {
   const m = mapProduct(p)
@@ -183,8 +281,9 @@ async function fullSync() {
 }
 
 // Ask Shopify to tell this function about product and stock changes. Safe to run again.
-async function ensureWebhooks() {
-  const want = ['PRODUCTS_CREATE', 'PRODUCTS_UPDATE', 'PRODUCTS_DELETE', 'INVENTORY_LEVELS_UPDATE']
+const PRODUCT_TOPICS = ['PRODUCTS_CREATE', 'PRODUCTS_UPDATE', 'PRODUCTS_DELETE', 'INVENTORY_LEVELS_UPDATE']
+const ORDER_TOPICS = ['ORDERS_CREATE', 'ORDERS_UPDATED', 'ORDERS_CANCELLED', 'FULFILLMENTS_CREATE', 'FULFILLMENTS_UPDATE', 'FULFILLMENT_EVENTS_CREATE']
+async function ensureWebhooks(want: string[] = PRODUCT_TOPICS) {
   const d = await gql(`{ webhookSubscriptions(first: 50) { nodes { topic endpoint { __typename ... on WebhookHttpEndpoint { callbackUrl } } } } }`)
   const have = new Set((d.webhookSubscriptions.nodes || []).filter((n: P) => n.endpoint?.callbackUrl === SELF_URL).map((n: P) => n.topic))
   const added: string[] = []
@@ -211,6 +310,10 @@ async function validSignature(body: string, hmac: string) {
 
 async function handleWebhook(topic: string, payload: P) {
   const db = admin()
+  if (topic.startsWith('orders/')) return await saveOrderById(db, payload.admin_graphql_api_id || `gid://shopify/Order/${payload.id}`)
+  if (topic.startsWith('fulfillments/') || topic === 'fulfillment_events/create') {
+    return payload.order_id ? await saveOrderById(db, `gid://shopify/Order/${payload.order_id}`) : 'ignored'
+  }
   if (topic === 'products/delete') { await removeOne(db, String(payload.id)); return 'removed' }
   let gid: string | null = null
   if (topic === 'products/create' || topic === 'products/update') gid = payload.admin_graphql_api_id || `gid://shopify/Product/${payload.id}`
@@ -247,6 +350,10 @@ Deno.serve(async (req) => {
     const counts = await fullSync()
     let webhooks: string[] | string = []
     try { webhooks = await ensureWebhooks() } catch (e) { webhooks = `not set up: ${e}` }
-    return json({ ...counts, webhooks_added: webhooks })
+    // Orders are their own step, so a store app without read_orders still syncs the catalog.
+    let orders: number | string = 0, orderUpdates: string[] | string = []
+    try { orders = await syncOrders() } catch (e) { orders = `could not read orders (${String(e).slice(0, 160)})` }
+    if (typeof orders === 'number') { try { orderUpdates = await ensureWebhooks(ORDER_TOPICS) } catch (e) { orderUpdates = `not set up: ${e}` } }
+    return json({ ...counts, webhooks_added: webhooks, orders, order_updates_added: orderUpdates })
   } catch (e) { console.error(e); return json({ error: String(e) }, 500) }
 })

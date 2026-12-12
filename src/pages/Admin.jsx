@@ -95,7 +95,11 @@ export default function Admin() {
     say('Reading the Shopify store…')
     const { data, error } = await supabase.functions.invoke('shopify-sync', { body: {} })
     if (error || data?.error) { say(`Shopify sync did not finish: ${data?.error || error.message}`); return }
-    say(`Shopify sync: ${data.catalog} catalog products, ${data.exchange} Exchange pieces. Live updates: ${Array.isArray(data.webhooks_added) ? (data.webhooks_added.length ? 'turned on' : 'already on') : data.webhooks_added}. Reload the app to see changes.`)
+    const live = (w) => Array.isArray(w) ? (w.length ? 'turned on' : 'already on') : w
+    const orders = data.orders === undefined ? '' : typeof data.orders === 'number'
+      ? ` Orders: ${data.orders} from the last 60 days, order updates ${live(data.order_updates_added)}.`
+      : ` Orders: ${data.orders}. The Shopify app may need the read_orders permission.`
+    say(`Shopify sync: ${data.catalog} catalog products, ${data.exchange} Exchange pieces. Live updates: ${live(data.webhooks_added)}.${orders} Reload the app to see changes.`)
     loadGaps()
   }
 

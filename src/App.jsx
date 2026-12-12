@@ -12,6 +12,7 @@ import ClientView from './pages/ClientView.jsx'
 import Makers from './pages/Makers.jsx'
 import Collections from './pages/Collections.jsx'
 import Pillows from './pages/Pillows.jsx'
+import LookingFor from './pages/LookingFor.jsx'
 import Pending from './pages/Pending.jsx'
 import Review from './pages/Review.jsx'
 import Art from './pages/Art.jsx'
@@ -30,6 +31,7 @@ export default function App() {
   const [items, setItems] = useState({})       // id -> product, Exchange lot or partner item
   const [holds, setHolds] = useState({})       // lot id -> hold
   const [projects, setProjects] = useState([]) // with project_items
+  const [orders, setOrders] = useState([])     // the designer's own Shopify orders, with lines and shipments
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -56,6 +58,16 @@ export default function App() {
     }
   }, [])
 
+  // Orders and memos placed on sisterandsewn.com with the same email as the Studio sign-in.
+  // Until the orders tables exist this quietly stays empty.
+  const loadOrders = useCallback(async (uid) => {
+    if (!uid) return
+    const { data, error: e } = await supabase.from('shop_orders')
+      .select('*, shop_order_lines(*), shop_shipments(*)').eq('user_id', uid)
+      .order('placed_at', { ascending: false }).limit(200)
+    if (!e) setOrders(data || [])
+  }, [])
+
   const loadHolds = useCallback(async () => {
     const { data } = await supabase.from('holds').select('*').gt('ends_at', new Date().toISOString())
     setHolds(Object.fromEntries((data || []).map((h) => [h.lot_id, h])))
@@ -75,11 +87,13 @@ export default function App() {
       for (const r of prods || []) map[r.id] = { ...r, src: 'catalog' }
       for (const r of lots || []) map[r.id] = { ...r, src: 'exchange', maker: r.original_house }
       setItems(map)
-      loadProjects(); loadHolds()
+      loadProjects(); loadHolds(); loadOrders(uid)
     })()
     const ch = supabase.channel('holds').on('postgres_changes', { event: '*', schema: 'public', table: 'holds' }, loadHolds).subscribe()
     return () => { supabase.removeChannel(ch) }
-  }, [session, loadProjects, loadHolds])
+  }, [session, loadProjects, loadHolds, loadOrders])
+
+  const reloadOrders = useCallback(() => loadOrders(session?.user?.id), [loadOrders, session])
 
   const addItems = useCallback((list) => setItems((m) => {
     const n = { ...m }; for (const r of list) n[r.id] = r; return n
@@ -94,8 +108,9 @@ export default function App() {
     if (!pid) return false
     const { error: e } = await supabase.from('project_items').upsert({ project_id: pid, item_id: itemId }, { onConflict: 'project_id,item_id' })
     await loadProjects()
+    reloadOrders() // a saved piece can pick up its order lines
     return !e
-  }, [projects, loadProjects])
+  }, [projects, loadProjects, reloadOrders])
 
   const placeHold = useCallback(async (lotId, reason) => {
     const { error: e } = await supabase.rpc('place_hold', { p_lot: lotId, p_reason: reason })
@@ -129,8 +144,8 @@ export default function App() {
   const [priceMode, setPriceModeState] = useState(() => { try { return localStorage.getItem('ss-price-mode') || 'trade' } catch { return 'trade' } })
   const setPriceMode = useCallback((m) => { setPriceModeState(m); try { localStorage.setItem('ss-price-mode', m) } catch { /* private mode */ } }, [])
   const staff = profile && (profile.role === 'staff' || profile.role === 'admin')
-  const value = useMemo(() => ({ session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, requestPillow, askDesk, releaseHold, priceMode }),
-    [session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, requestPillow, askDesk, releaseHold, priceMode])
+  const value = useMemo(() => ({ session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, requestPillow, askDesk, releaseHold, priceMode, orders, reloadOrders }),
+    [session, profile, staff, items, addItems, holds, projects, loadProjects, saveToProject, placeHold, requestPillow, askDesk, releaseHold, priceMode, orders, reloadOrders])
 
   if (loc.pathname.startsWith('/c/')) return <Routes><Route path="/c/:token" element={<ClientView />} /></Routes>
   if (!configured) return <div className="center"><div><h1>Almost ready</h1><p className="note">Add the Supabase address and key to the environment settings. See README.md.</p></div></div>
@@ -147,6 +162,7 @@ export default function App() {
         <nav>
           <NavLink to="/" end>Today</NavLink>
           <NavLink to="/ask">Ask</NavLink>
+          <NavLink to="/looking-for">Looking for</NavLink>
           <NavLink to="/collections">Collections</NavLink>
           <NavLink to="/exchange">Exchange</NavLink>
           <NavLink to="/pillows">Pillows</NavLink>
@@ -185,6 +201,7 @@ export default function App() {
         <Route path="/projects" element={<Projects />} />
         <Route path="/exchange" element={<Exchange />} />
         <Route path="/pillows" element={<Pillows />} />
+        <Route path="/looking-for" element={<LookingFor />} />
         <Route path="/ready" element={<Navigate to="/exchange" replace />} />
         <Route path="/collections" element={<Collections />} />
         <Route path="/makers" element={<Makers />} />

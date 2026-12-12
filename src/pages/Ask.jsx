@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useStudio } from '../App.jsx'
 import { supabase } from '../lib/supabase.js'
 import ProductCard from '../components/ProductCard.jsx'
@@ -59,6 +59,7 @@ export default function Ask() {
     <main>
       <h1>Ask the Desk</h1>
       <p className="note">Describe what you need, or add a photo. Studio searches the Sister &amp; Sewn collections, the Exchange and ready-to-ship pillows.</p>
+      <p className="note"><Link to="/looking-for">Looking for a fabric you can't wait for? Tell us here and we'll keep watching.</Link></p>
       <div className="chips">{QUICK.map((q) => <button key={q} type="button" onClick={() => setText(`${q}: `)}>{q}</button>)}</div>
       <form ref={formRef} onSubmit={search} className="stack">
         <label htmlFor="q">Your request</label>

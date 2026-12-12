@@ -2,13 +2,15 @@ import { useRef, useState } from 'react'
 import { useStudio } from '../App.jsx'
 import { supabase } from '../lib/supabase.js'
 import ProductCard from '../components/ProductCard.jsx'
+import OrderLines from '../components/OrderLines.jsx'
 import { fmtDate, orderBy } from '../lib/util.js'
+import { orderLines } from '../lib/orders.js'
 
 const Speech = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
 
 const TINTS = ['light-dark(#EBD9CB,#3A2A22)', 'light-dark(#D6DDCB,#26302A)', 'light-dark(#D3D9E4,#232A36)', 'light-dark(#E8DCC0,#352D1F)']
 
-function Project({ p }) {
+function Project({ p, lines }) {
   const { items, loadProjects, session } = useStudio()
   const [note, setNote] = useState('')
   const [listening, setListening] = useState(false)
@@ -73,12 +75,16 @@ function Project({ p }) {
         {list.length ? list.map(({ pi, it }) => <ProductCard key={pi.id} item={it} onRemove={() => remove(pi.id)} />)
           : <p className="note">Save pieces here from Ask the Desk or the Exchange.</p>}
       </div>
+      <OrderLines title="Memos" lines={lines.filter((l) => l.is_memo)} />
+      <OrderLines title="Orders" lines={lines.filter((l) => !l.is_memo)} />
     </div>
   )
 }
 
 export default function Projects() {
-  const { projects, loadProjects, session } = useStudio()
+  const { projects, loadProjects, session, orders } = useStudio()
+  const lines = orderLines(orders)
+  const unfiled = lines.filter((l) => !l.project_id || !projects.some((p) => p.id === l.project_id))
   const [name, setName] = useState('')
   const [date, setDate] = useState('')
   const [openId, setOpenId] = useState(null)
@@ -104,7 +110,7 @@ export default function Projects() {
           const isOpen = (openId || projects[0]?.id) === p.id
           const bg = TINTS[i % TINTS.length]
           return isOpen
-            ? <article key={p.id} className="pcard open" style={{ background: bg }}><Project p={p} /></article>
+            ? <article key={p.id} className="pcard open" style={{ background: bg }}><Project p={p} lines={lines.filter((l) => l.project_id === p.id)} /></article>
             : <button key={p.id} className="pcard closed" style={{ background: bg }} onClick={() => setOpenId(p.id)}>
                 <span className="tw" style={{ display: 'block', color: 'var(--soft)' }}>{p.install_date ? `Install ${fmtDate(p.install_date + 'T12:00')}` : 'No install date'}</span>
                 <span className="serif" style={{ fontSize: 22 }}>{p.name}</span>
@@ -112,6 +118,12 @@ export default function Projects() {
         })}
       </div>
       {!projects.length && <p className="note" style={{ marginTop: 24 }}>No projects yet.</p>}
+      {unfiled.length > 0 && <>
+        <h2 style={{ marginTop: 48 }}>Orders and memos</h2>
+        <p className="lede" style={{ marginTop: 6 }}>From sisterandsewn.com, with the email you sign in with. Choose a project for each one to keep it with the rest of the room.</p>
+        <OrderLines title="Memos" lines={unfiled.filter((l) => l.is_memo)} />
+        <OrderLines title="Orders" lines={unfiled.filter((l) => !l.is_memo)} />
+      </>}
     </main>
   )
 }
