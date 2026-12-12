@@ -1,4 +1,4 @@
-// Keeps the Studio's catalog and Trade Exchange in step with the Sister & Sewn Shopify store. Read only: it never writes to Shopify products.
+// Keeps the Studio's catalog and the Exchange in step with the Sister & Sewn Shopify store. Read only: it never writes to Shopify products.
 //
 // How it runs
 //  - "Sync from Shopify" in Admin (staff only) does a full pass and makes sure Shopify will notify this function of changes.
@@ -49,7 +49,7 @@ async function gql(query: string, variables: Record<string, unknown> = {}) {
 const FIELDS = `
   id legacyResourceId handle title productType vendor status tags onlineStoreUrl totalInventory
   featuredMedia { preview { image { url } } }
-  collections(first: 20) { nodes { title } }
+  collections(first: 20) { nodes { title handle } }
   variants(first: 50) { nodes { legacyResourceId title price sku availableForSale selectedOptions { name value } } }
   metafields(first: 60, namespace: "custom") { nodes { key value } }`
 
@@ -58,7 +58,7 @@ type P = Record<string, any>
 const txt = (v: unknown) => (v == null || String(v).trim() === '' ? null : String(v).trim())
 const num = (v: unknown) => (v == null || v === '' || isNaN(Number(v)) ? null : Number(v))
 // All Sister & Sewn catalog fabrics are 54 inches wide (stated by Sister & Sewn); pattern scale varies and is its own field.
-// Not Trade Exchange pieces (other houses), and a width set on the product itself always wins.
+// Not Exchange pieces (other houses), and a width set on the product itself always wins.
 const HOUSE_WIDTH_IN = Number(Deno.env.get('HOUSE_PRINT_WIDTH_IN') || 54)
 // Haines Classic Collection is printed in London at 132 to 140 cm depending on the design (stated by Sister & Sewn), shown as that range.
 const HAINES_WIDTH = '132 to 140 cm'
@@ -73,13 +73,15 @@ function mapProduct(p: P) {
   const mf: Record<string, string> = Object.fromEntries((p.metafields?.nodes || []).map((m: P) => [m.key, m.value]))
   const tags: string[] = p.tags || []
   const collections: string[] = (p.collections?.nodes || []).map((c: P) => c.title)
+  // The Exchange collection (renamed from The Trade Exchange in December 2026): matched by handle or by either title.
+  const inExchange = (p.collections?.nodes || []).some((c: P) => ['the-exchange', 'the-trade-exchange'].includes(c.handle) || ['The Exchange', 'The Trade Exchange'].includes(c.title))
   const variants: P[] = p.variants?.nodes || []
   const sample = variants.find((v) => /sample|memo/i.test(v.title))
   const main = variants.find((v) => v !== sample) || variants[0] || {}
   const type = txt(p.productType) || ''
   // Ready-to-ship pillows: their own group, whatever else they are tagged. Inserts and sewing add-ons are not shown.
   const pillow = type === 'Pillow' || /^\d+\s*x\s*\d+/i.test(type) || collections.includes('Ready-to-Ship Pillows')
-  const exchange = pillow || tags.some((t) => t.toUpperCase() === 'TRADE') || collections.includes('The Trade Exchange')
+  const exchange = pillow || tags.some((t) => t.toUpperCase() === 'TRADE') || inExchange
   const category = pillow ? 'pillow'
     : type === 'Wallpaper' ? 'wallpaper'
     : type === 'Trim' || tags.some((t) => /^trim$/i.test(t)) ? 'trim'

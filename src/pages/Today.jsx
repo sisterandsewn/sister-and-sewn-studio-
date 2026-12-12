@@ -40,7 +40,7 @@ export default function Today() {
     }
   }
   for (const h of Object.values(holds)) {
-    if (h.user_id === session.user.id && items[h.lot_id]) tasks.push([new Date(h.ends_at), `${items[h.lot_id].title} · ${items[h.lot_id].maker || 'Trade Exchange'}`, items[h.lot_id], `Hold ends ${fmtDate(h.ends_at)}`])
+    if (h.user_id === session.user.id && items[h.lot_id]) tasks.push([new Date(h.ends_at), `${items[h.lot_id].title} · ${items[h.lot_id].maker || 'The Exchange'}`, items[h.lot_id], `Hold ends ${fmtDate(h.ends_at)}`])
   }
   tasks.sort((a, b) => a[0] - b[0])
 
@@ -101,7 +101,7 @@ export default function Today() {
       <section className="spread">
         <div>
           <p className="tw" style={{ margin: 0 }}>Catalogued this week</p>
-          <h2 style={{ marginTop: 6 }}>New on the Trade Exchange</h2>
+          <h2 style={{ marginTop: 6 }}>New on the Exchange</h2>
           <p className="lede" style={{ marginTop: 10 }}>Beautiful textiles deserve to be used. Each piece is measured by our team, and trade can hold one for 3 business days.</p>
           <Link className="quiet" to="/exchange">See all {all.filter((r) => r.src === 'exchange' && r.category !== 'pillow').length} remnants</Link>
         </div>

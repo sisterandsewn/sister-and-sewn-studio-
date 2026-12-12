@@ -18,7 +18,7 @@ export default function Ask() {
   const [needed, setNeeded] = useState('')
   const [qty, setQty] = useState('')
   const [budget, setBudget] = useState('')
-  const [openTo, setOpenTo] = useState(['Trade Exchange', 'Partner houses'])
+  const [openTo, setOpenTo] = useState(['The Exchange', 'Partner houses'])
   const formRef = useRef(null)
   const [file, setFile] = useState(null)
   const [projectId, setProjectId] = useState('')
@@ -53,12 +53,12 @@ export default function Ask() {
 
   const picks = (result?.picks || []).map((p) => ({ ...p, item: items[p.id] })).filter((p) => p.item)
   const group = (src) => picks.filter((p) => p.item.src === src)
-  const sections = [['catalog', 'From Sister & Sewn'], ['exchange', 'From the Trade Exchange'], ['partner', 'From our recirculation partners']]
+  const sections = [['catalog', 'From Sister & Sewn'], ['exchange', 'From the Exchange'], ['partner', 'From our recirculation partners']]
 
   return (
     <main>
       <h1>Ask the Desk</h1>
-      <p className="note">Describe what you need, or add a photo. Studio searches the Sister &amp; Sewn collections, the Trade Exchange, Haines Collection and Fabricland Folly.</p>
+      <p className="note">Describe what you need, or add a photo. Studio searches the Sister &amp; Sewn collections, the Exchange and ready-to-ship pillows.</p>
       <div className="chips">{QUICK.map((q) => <button key={q} type="button" onClick={() => setText(`${q}: `)}>{q}</button>)}</div>
       <form ref={formRef} onSubmit={search} className="stack">
         <label htmlFor="q">Your request</label>
@@ -74,7 +74,7 @@ export default function Ask() {
           <button className="pri" disabled={busy}>{busy ? 'Searching' : 'Search'}</button>
         </div>
       </form>
-      {busy && <p className="note" role="status">Searching the collections, the Exchange and our partners…</p>}
+      {busy && <p className="note" role="status">Searching the collections and the Exchange…</p>}
       {result?.error && <p className="note">The search did not finish. Try again, or hand this to the Desk.</p>}
       {result && !result.error && <>
         {result.restated && <p className="serif" style={{ fontSize: 26, fontStyle: 'italic', marginTop: 36 }}>{result.restated}</p>}
@@ -105,7 +105,7 @@ export default function Ask() {
             </div>
             <div className="fld">Open to</div>
             <div className="chips" style={{ margin: '6px 0 0' }}>
-              {['Trade Exchange', 'Partner houses', 'Custom colorway'].map((o) => (
+              {['The Exchange', 'Partner houses', 'Custom colorway'].map((o) => (
                 <button key={o} type="button" className="tagx" aria-pressed={openTo.includes(o)}
                   onClick={() => setOpenTo((l) => l.includes(o) ? l.filter((x) => x !== o) : [...l, o])}>{o}</button>))}
             </div>

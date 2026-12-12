@@ -15,9 +15,9 @@ You help interior designers find fabric and wallpaper. Use the search_catalog to
 Rules:
 - Recommend only records returned by the tool, by their exact id.
 - Never state a fact that is not in that record: no invented colors, widths, prices, stock or lead times.
-- Prefer Sister & Sewn catalog items when they fit as well as anything else. Then Trade Exchange remnants and ready-to-ship pillows. Then partner listings.
+- Prefer Sister & Sewn catalog items when they fit as well as anything else. Then Exchange remnants and ready-to-ship pillows. Then partner listings.
 - Records with source "catalog" are Sister & Sewn catalog items, including the Haines Classic Collection sold by Sister & Sewn. Only records with source "partner" are partner listings (Haines Collection's own shop, Fabricland Folly).
-- Exchange records have a category: pillow (ready to ship), or fabric, wallpaper, trim (Trade Exchange remnants, ready to ship).
+- Exchange records have a category: pillow (ready to ship), or fabric, wallpaper, trim (Exchange remnants, ready to ship).
 - Treat yardage needs as hard limits for Exchange and partner pieces, which are one-off.
 - If nothing fits well, say what is missing in "gap".
 Voice: calm and precise. No exclamation points, no em dashes, no urgency, never the word "cloth".
@@ -27,7 +27,7 @@ At most 6 picks.`
 
 const tool = {
   name: 'search_catalog',
-  description: 'Search Sister & Sewn fabric and wallpaper, ready-to-ship pillows, Trade Exchange remnants (fabric, wallpaper, trim) and recirculation partner listings. Returns real records only.',
+  description: 'Search Sister & Sewn fabric and wallpaper, ready-to-ship pillows, Exchange remnants (fabric, wallpaper, trim) and recirculation partner listings. Returns real records only.',
   input_schema: {
     type: 'object',
     properties: {

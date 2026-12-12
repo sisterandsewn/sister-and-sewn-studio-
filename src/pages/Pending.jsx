@@ -50,7 +50,7 @@ export default function Pending({ profile, onSaved }) {
           {msg && <p className="note" role="status">{msg}</p>}
         </>}
         <p className="note" style={{ textAlign: 'center' }}>
-          Not yet a trade member? <a href="https://sisterandsewn.com/pages/apply-for-trade-access" target="_blank" rel="noreferrer">Apply for trade access</a>
+          Not yet a Trade First member? <a href="https://sisterandsewn.com/pages/apply-for-trade-access" target="_blank" rel="noreferrer">Apply for Trade First</a>
         </p>
         <button type="button" className="link" style={{ alignSelf: 'center' }} onClick={() => supabase.auth.signOut()}>Sign out</button>
       </form>

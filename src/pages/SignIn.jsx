@@ -23,7 +23,7 @@ export default function SignIn() {
       <div className="welcome-head">
         <h1 className="welcome-name">Sister &amp; Sewn</h1>
         <p className="welcome-studio">Studio</p>
-        <p className="welcome-lede">A sourcing companion for the interior design trade. Artist-led textiles and wallcoverings, the Trade Exchange, and a desk that finds the rest.</p>
+        <p className="welcome-lede">A sourcing companion for the interior design trade. Artist-led textiles and wallcoverings, the Exchange, and a desk that finds the rest.</p>
       </div>
       <div className="welcome-actions">
         {!open && state !== 'sent' && (
@@ -38,7 +38,7 @@ export default function SignIn() {
           </form>
         )}
         {state === 'sent' && <p className="serif welcome-sent">Check your email for a sign-in link.</p>}
-        <p className="note welcome-trade">Open to approved trade members. <a href="https://sisterandsewn.com/pages/apply-for-trade-access" target="_blank" rel="noreferrer">Apply for trade access</a></p>
+        <p className="note welcome-trade">Open to approved trade members. <a href="https://sisterandsewn.com/pages/apply-for-trade-access" target="_blank" rel="noreferrer">Apply for Trade First</a></p>
       </div>
     </div>
   )

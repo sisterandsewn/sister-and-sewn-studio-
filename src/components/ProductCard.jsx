@@ -53,12 +53,12 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
 
   const pillow = src === 'exchange' && item.category === 'pillow'
   const label = pillow ? 'Ready to ship · Pillow'
-    : src === 'exchange' ? `Trade Exchange · ${item.maker || ''}`
+    : src === 'exchange' ? `The Exchange · ${item.maker || ''}`
     : src === 'partner' ? `Listed by ${item.partner_name}` : item.maker
   const details = [
     src === 'catalog' && item.ground,
     src === 'catalog' && item.width_text && `${item.width_text} wide`,
-    // Scale is shown only where a repeat backs it: many Trade Exchange records carry a scale with no repeat.
+    // Scale is shown only where a repeat backs it: many Exchange records carry a scale with no repeat.
     item.scale && (src !== 'exchange' || item.repeat) && `${item.scale} scale`,
     item.repeat && `repeat ${String(item.repeat).split(' (')[0]}`,
   ].filter(Boolean).join(' · ')

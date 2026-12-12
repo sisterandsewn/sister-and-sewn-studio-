@@ -5,7 +5,7 @@ import ProductCard from '../components/ProductCard.jsx'
 
 const VIEWS = [['all', 'All'], ['fabric', 'Fabric'], ['wallpaper', 'Wallpaper'], ['trim', 'Trim']]
 
-// The Trade Exchange: remnants of fabric, wallpaper and trim, ready to ship. Pillows have their own screen.
+// The Exchange: remnants of fabric, wallpaper and trim, ready to ship. Pillows have their own screen.
 export default function Exchange() {
   const { items } = useStudio()
   const [params, setParams] = useSearchParams()

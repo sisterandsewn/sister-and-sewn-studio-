@@ -4,7 +4,7 @@ import { useStudio } from '../App.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 
 // Shopify collections that sort the shop rather than name a collection or maker.
-const GENERIC = /^(Shop All|Fabric|Wallpaper|Fabric By-The-Yard|Trade Exclusive|Ready-to-Ship.*|From .*|The D&D Collection|At Home .*|Custom Embroidery|Sewn for you|Pillow Inserts|The Trade Exchange)$/i
+const GENERIC = /^(Shop All|Fabric|Wallpaper|Fabric By-The-Yard|Trade Exclusive|Ready-to-Ship.*|From .*|The D&D Collection|At Home .*|Custom Embroidery|Sewn for you|Pillow Inserts|The Exchange|The Trade Exchange)$/i
 
 // Fabric and wallpaper from The Founding Collection, Studio Releases and the makers, grouped by maker.
 export default function Collections() {

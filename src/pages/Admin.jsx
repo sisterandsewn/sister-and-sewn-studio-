@@ -27,7 +27,7 @@ function toLot(r) {
   }
 }
 
-// Trade access: new accounts wait here until staff approve them.
+// Trade First: new accounts wait here until staff approve them.
 function TradeAccess() {
   const [rows, setRows] = useState([])
   const load = () => supabase.from('profiles').select('id, email, full_name, studio_name, website, trade_status, created_at')
@@ -37,7 +37,7 @@ function TradeAccess() {
   const waiting = rows.filter((r) => r.trade_status === 'pending')
   return (
     <>
-      <p className="lbl">Trade access</p>
+      <p className="lbl">Trade First approvals</p>
       {!waiting.length && <p className="note">No one is waiting for approval.</p>}
       {waiting.map((r) => (
         <div className="record-row" key={r.id} style={{ alignItems: 'flex-start' }}>
@@ -87,7 +87,7 @@ export default function Admin() {
       const { error } = await supabase.from(table).upsert(recs.slice(i, i + 200), { onConflict: 'id' })
       if (error) { say(`Import stopped: ${error.message}`); return }
     }
-    say(`Imported ${recs.length} rows into ${kind === 'products' ? 'the catalog' : 'the Trade Exchange'}. Reload the app to see them.`)
+    say(`Imported ${recs.length} rows into ${kind === 'products' ? 'the catalog' : 'the Exchange'}. Reload the app to see them.`)
     loadGaps()
   }
 
@@ -95,7 +95,7 @@ export default function Admin() {
     say('Reading the Shopify store…')
     const { data, error } = await supabase.functions.invoke('shopify-sync', { body: {} })
     if (error || data?.error) { say(`Shopify sync did not finish: ${data?.error || error.message}`); return }
-    say(`Shopify sync: ${data.catalog} catalog products, ${data.exchange} Trade Exchange pieces. Live updates: ${Array.isArray(data.webhooks_added) ? (data.webhooks_added.length ? 'turned on' : 'already on') : data.webhooks_added}. Reload the app to see changes.`)
+    say(`Shopify sync: ${data.catalog} catalog products, ${data.exchange} Exchange pieces. Live updates: ${Array.isArray(data.webhooks_added) ? (data.webhooks_added.length ? 'turned on' : 'already on') : data.webhooks_added}. Reload the app to see changes.`)
     loadGaps()
   }
 
@@ -139,16 +139,16 @@ export default function Admin() {
       <h1>Admin</h1>
       <TradeAccess />
       <p className="lbl">Stock check</p>
-      <p className="note"><Link to="/review">Go through the Trade Exchange and pillows</Link> and mark what has sold elsewhere.</p>
+      <p className="note"><Link to="/review">Go through the Exchange and pillows</Link> and mark what has sold elsewhere.</p>
 
       <p className="lbl">Sister &amp; Sewn store</p>
       <button onClick={syncShopify}>Sync from Shopify</button>
-      <p className="note">Reads the catalog and the Trade Exchange from Shopify. After the first run, Shopify sends every product and stock change here as it happens. Read only: nothing in the store is changed.</p>
+      <p className="note">Reads the catalog and the Exchange from Shopify. After the first run, Shopify sends every product and stock change here as it happens. Read only: nothing in the store is changed.</p>
 
       <p className="lbl">Import from Shopify exports (backup)</p>
       <div className="row">
         <div style={{ flex: 1 }}><label htmlFor="cp">Catalog CSV</label><input id="cp" type="file" accept=".csv" onChange={(e) => importFile(e, 'products')} /></div>
-        <div style={{ flex: 1 }}><label htmlFor="ce">Trade Exchange CSV</label><input id="ce" type="file" accept=".csv" onChange={(e) => importFile(e, 'lots')} /></div>
+        <div style={{ flex: 1 }}><label htmlFor="ce">Exchange CSV</label><input id="ce" type="file" accept=".csv" onChange={(e) => importFile(e, 'lots')} /></div>
       </div>
       <p className="note">Use the files in the seed folder of the project. Importing again updates rows instead of duplicating them.</p>
       {log.map((m, i) => <p className="note" key={i}>{m}</p>)}

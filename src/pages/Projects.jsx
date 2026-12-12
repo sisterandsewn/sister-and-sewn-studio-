@@ -71,7 +71,7 @@ function Project({ p }) {
         <div className="task" key={n.id}><span className="dot" style={{ background: 'var(--gold)' }} /><span>{n.body} <span className="note">{fmtDate(n.created_at)}</span></span></div>)}
       <div className="grid" style={{ marginTop: 28 }}>
         {list.length ? list.map(({ pi, it }) => <ProductCard key={pi.id} item={it} onRemove={() => remove(pi.id)} />)
-          : <p className="note">Save pieces here from Ask the Desk or the Trade Exchange.</p>}
+          : <p className="note">Save pieces here from Ask the Desk or the Exchange.</p>}
       </div>
     </div>
   )

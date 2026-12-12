@@ -1,5 +1,5 @@
 // Runs for a signed-in designer who is not yet approved (called from the waiting screen).
-// 1. If their sign-in email matches a Shopify customer tagged "trade", approves them at once.
+// 1. If their sign-in email matches a Shopify Trade First customer (tagged trade, TRADE or DND-TRADE, as on the website), approves them at once.
 // 2. Otherwise tells Sister & Sewn: posts to a Zapier catch hook that emails hello@sisterandsewn.com.
 // Secrets: SHOPIFY_SHOP, SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET (shared with shopify-sync; the app needs read_customers),
 //          SIGNUP_ALERT_HOOK (the Zapier catch hook URL). SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided.
@@ -12,6 +12,8 @@ const SHOP = Deno.env.get('SHOPIFY_SHOP') || ''
 const CID = Deno.env.get('SHOPIFY_CLIENT_ID') || ''
 const SECRET = Deno.env.get('SHOPIFY_CLIENT_SECRET') || ''
 const HOOK = Deno.env.get('SIGNUP_ALERT_HOOK') || ''
+// The tags sisterandsewn.com treats as a trade account (sections/dnd-studio.liquid). Exact matches only.
+const TRADE_TAGS = ['trade', 'dnd-trade']
 
 async function shopifyToken() {
   const res = await fetch(`https://${SHOP}/admin/oauth/access_token`, {
@@ -37,7 +39,7 @@ async function isShopifyTrade(email: string): Promise<boolean | null> {
     if (data.errors) return null
     const nodes = data.data?.customers?.nodes || []
     return nodes.some((c: { defaultEmailAddress?: { emailAddress?: string }; tags: string[] }) =>
-      String(c.defaultEmailAddress?.emailAddress || '').toLowerCase() === email.toLowerCase() && (c.tags || []).some((t) => /^trade\b/i.test(t.trim())))
+      String(c.defaultEmailAddress?.emailAddress || '').toLowerCase() === email.toLowerCase() && (c.tags || []).some((t) => TRADE_TAGS.includes(t.trim().toLowerCase())))
   } catch { return null }
 }
 

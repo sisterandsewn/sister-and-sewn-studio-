@@ -42,7 +42,7 @@ export function parseCSV(text) {
 }
 
 // Trade pricing, matching sisterandsewn.com: 20% off Sister & Sewn fabric and wallpaper;
-// 10% off Trade Exchange pieces and ready-to-ship pillows; Haines Collection is ordered by quote; partner listings carry no trade discount.
+// 10% off Exchange pieces and ready-to-ship pillows; Haines Collection is ordered by quote; partner listings carry no trade discount.
 // Only approved trade members can open the Studio, so the trade price is shown to them.
 export function tradeTerms(item) {
   if (item.src === 'partner') return { kind: 'none' }
@@ -51,7 +51,7 @@ export function tradeTerms(item) {
   const pct = item.src === 'catalog' ? 20 : 10
   return { kind: 'price', pct, trade: Math.round(Number(item.price) * (100 - pct)) / 100 }
 }
-// A Trade Exchange fabric or trim is sold by the yard when it carries the sold-by-the-yard tag,
+// An Exchange fabric or trim is sold by the yard when it carries the sold-by-the-yard tag,
 // or when Shopify stocks it as several units (each unit is a yard). The price is then per yard.
 export const byTheYard = (item) => item.src === 'exchange' && ['fabric', 'trim'].includes(item.category)
   && (/(^|; )sold-by-the-yard(;|$)/.test(item.tags || '') || Number(item.quantity_available) > 1)
@@ -75,7 +75,7 @@ export function fmtYards(y) {
   return frac ? `${whole || ''}${frac}` : String(Math.round(n * 100) / 100)
 }
 
-// A whole Trade Exchange fabric or trim sold as one piece: true when its price covers its full length.
+// A whole Exchange fabric or trim sold as one piece: true when its price covers its full length.
 export const wholePiece = (item) => item.src === 'exchange' && ['fabric', 'trim'].includes(item.category)
   && !byTheYard(item) && Number(item.yards) > 1
 
