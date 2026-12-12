@@ -19,7 +19,11 @@ import Art from './pages/Art.jsx'
 
 // The Art section is off for now (Dec 2026). Set to true to bring back its tab, header link and page.
 const SHOW_ART = false
+// Makers kept off the Studio until they say yes (Fabricland Folly). Remove a name to bring its designs back.
+// Haines Collection stays: Sister & Sewn represents those designs (Cassidy, Dec 12 2026).
+const PAUSED_MAKERS = /fabricland/i
 import Calculator from './pages/Calculator.jsx'
+import Wordmark from './components/Wordmark.jsx'
 
 const Ctx = createContext(null)
 export const useStudio = () => useContext(Ctx)
@@ -84,7 +88,7 @@ export default function App() {
       ])
       setProfile(p || { id: uid, email: session.user.email, trade_status: 'pending' })
       const map = {}
-      for (const r of prods || []) map[r.id] = { ...r, src: 'catalog' }
+      for (const r of prods || []) if (!PAUSED_MAKERS.test(String(r.maker || ''))) map[r.id] = { ...r, src: 'catalog' }
       for (const r of lots || []) map[r.id] = { ...r, src: 'exchange', maker: r.original_house }
       setItems(map)
       loadProjects(); loadHolds(); loadOrders(uid)
@@ -158,14 +162,14 @@ export default function App() {
     <Ctx.Provider value={value}>
       {/* Computers: a slim left sidebar. Phones keep the bottom bar. */}
       <aside className="side" aria-label="Studio sections">
-        <NavLink to="/" className="brand">Sister &amp; Sewn<small>STUDIO</small></NavLink>
+        <NavLink to="/" className="brand" aria-label="Sister & Sewn Studio, the collections"><Wordmark /></NavLink>
         <nav>
-          <NavLink to="/" end>Today</NavLink>
-          <NavLink to="/ask">Ask</NavLink>
-          <NavLink to="/looking-for">Looking for</NavLink>
-          <NavLink to="/collections">Collections</NavLink>
+          <NavLink to="/" end>Collections</NavLink>
           <NavLink to="/exchange">Exchange</NavLink>
           <NavLink to="/pillows">Pillows</NavLink>
+          <NavLink to="/today">Today</NavLink>
+          <NavLink to="/ask">Ask</NavLink>
+          <NavLink to="/looking-for">Looking for</NavLink>
           <NavLink to="/projects">Projects</NavLink>
           {SHOW_ART && <NavLink to="/art">Art</NavLink>}
         </nav>
@@ -177,7 +181,7 @@ export default function App() {
       </aside>
       <div className="shell">
       <header className="top">
-        <NavLink to="/" className="brand top-brand">Sister &amp; Sewn<small>STUDIO</small></NavLink>
+        <NavLink to="/" className="brand top-brand" aria-label="Sister & Sewn Studio, the collections"><Wordmark /></NavLink>
         <span className="row" style={{ alignItems: 'center' }}>
           <label className="pricemode" title="Choose what prices show, for example when a client is looking at your screen">
             <span className="sr">Prices</span>
@@ -196,14 +200,15 @@ export default function App() {
       </header>
       {error && <p className="note" style={{ textAlign: 'center' }}>{error}</p>}
       <Routes>
-        <Route path="/" element={<Today />} />
+        <Route path="/" element={<Collections />} />
+        <Route path="/today" element={<Today />} />
         <Route path="/ask" element={<Ask />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/exchange" element={<Exchange />} />
         <Route path="/pillows" element={<Pillows />} />
         <Route path="/looking-for" element={<LookingFor />} />
         <Route path="/ready" element={<Navigate to="/exchange" replace />} />
-        <Route path="/collections" element={<Collections />} />
+        <Route path="/collections" element={<Navigate to="/" replace />} />
         <Route path="/makers" element={<Makers />} />
         <Route path="/calculate" element={<Calculator />} />
         {SHOW_ART && <Route path="/art" element={<Art />} />}
@@ -214,11 +219,11 @@ export default function App() {
       </Routes>
       </div>
       <nav className="tabs">
-        <NavLink to="/" end>Today</NavLink>
-        <NavLink to="/ask">Ask</NavLink>
-        <NavLink to="/collections">Collections</NavLink>
+        <NavLink to="/" end>Collections</NavLink>
         <NavLink to="/exchange">Exchange</NavLink>
         <NavLink to="/pillows">Pillows</NavLink>
+        <NavLink to="/today">Today</NavLink>
+        <NavLink to="/ask">Ask</NavLink>
         <NavLink to="/projects">Projects</NavLink>
       </nav>
     </Ctx.Provider>
