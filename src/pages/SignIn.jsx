@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase, linkError } from '../lib/supabase.js'
 
-// The one illustrated screen in the Studio: the Studio logo, then the way in.
+// The one illustrated screen in the Studio: the Studio storefront logo on its red, then the way in.
 export default function SignIn() {
   const [email, setEmail] = useState('')
   const [state, setState] = useState('')
@@ -16,6 +16,15 @@ export default function SignIn() {
     }
   }, [])
 
+  // Match the phone's browser bar to the welcome red while this screen is open.
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (!meta) return
+    const before = meta.getAttribute('content')
+    meta.setAttribute('content', '#821D30')
+    return () => meta.setAttribute('content', before)
+  }, [])
+
   async function send(e) {
     e.preventDefault()
     setState('sending')
@@ -24,12 +33,13 @@ export default function SignIn() {
   }
 
   return (
+    <div className="welcome-page">
     <div className="welcome">
       <div className="welcome-head">
         <h1 className="welcome-logo">
           <picture>
-            <source type="image/webp" srcSet="/img/studio-logo-640.webp 640w, /img/studio-logo-1100.webp 1100w" sizes="(max-width: 860px) 78vw, 420px" />
-            <img src="/img/studio-logo-1100.png" width="1100" height="1313" alt="The Studio by Sister & Sewn" />
+            <source type="image/webp" srcSet="/img/studio-logo-640.webp 640w, /img/studio-logo-1100.webp 1100w" sizes="(max-width: 860px) 86vw, 480px" />
+            <img src="/img/studio-logo-1100.png" width="1100" height="1032" alt="The Studio by Sister & Sewn: a striped-awning storefront with fabric in the windows" />
           </picture>
         </h1>
         <p className="welcome-lede">The trade companion to sisterandsewn.com. Artist-led textiles and wallcoverings, the Exchange, and a desk that finds the rest.</p>
@@ -50,6 +60,7 @@ export default function SignIn() {
         {state === 'sent' && <p className="serif welcome-sent">Check your email for a sign-in link.</p>}
         <p className="note welcome-trade">Open to approved trade members. <a href="https://sisterandsewn.com/pages/apply-for-trade-access" target="_blank" rel="noreferrer">Apply for Trade First</a></p>
       </div>
+    </div>
     </div>
   )
 }
