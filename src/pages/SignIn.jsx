@@ -1,11 +1,20 @@
-import { useState } from 'react'
-import { supabase } from '../lib/supabase.js'
+import { useEffect, useState } from 'react'
+import { supabase, linkError } from '../lib/supabase.js'
 
 // The one illustrated screen in the Studio: a painted room, then the way in.
 export default function SignIn() {
   const [email, setEmail] = useState('')
   const [state, setState] = useState('')
   const [open, setOpen] = useState(false)
+
+  // A used or expired sign-in link comes back with #error=... in the address. Say so, and open the form.
+  useEffect(() => {
+    if (linkError) {
+      setState('expired')
+      setOpen(true)
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+  }, [])
 
   async function send(e) {
     e.preventDefault()
@@ -34,6 +43,7 @@ export default function SignIn() {
             <label htmlFor="email">Email</label>
             <input id="email" type="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
             <button className="pri" disabled={state === 'sending'}>Send sign-in link</button>
+            {state === 'expired' && <p className="note" role="status">That link expired. Send a new one.</p>}
             {state === 'error' && <p className="note">That did not go through. Check the address and try again.</p>}
           </form>
         )}

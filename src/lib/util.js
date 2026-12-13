@@ -84,3 +84,10 @@ export function perYard(item, amount) {
   if (!wholePiece(item)) return null
   return Number(amount) / Number(item.yards)
 }
+
+// Pillow sizes are typed several ways in Shopify (20x20", 20″ × 20″, 22x22). Show and filter them one way: 20″ × 20″.
+export function pillowSize(raw) {
+  const s = String(raw || '').trim()
+  const m = s.match(/^(\d+(?:\.\d+)?)\s*["″”']*\s*[x×X]\s*(\d+(?:\.\d+)?)\s*["″”']*$/)
+  return m ? `${m[1]}″ × ${m[2]}″` : s
+}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useStudio } from '../App.jsx'
 import Swatch from './Swatch.jsx'
 import OrderBox from './OrderBox.jsx'
-import { fmtDate, money, tradeTerms, priceUnit, perYard, fmtYards, wholePiece, byTheYard } from '../lib/util.js'
+import { fmtDate, money, tradeTerms, priceUnit, perYard, fmtYards, wholePiece, byTheYard, pillowSize } from '../lib/util.js'
 
 // "Tequila: raspberry red and saffron on butter yellow" lines become "Tequila · Kingfisher · ..."; a single colourway shows its colours.
 function colourLine(text) {
@@ -34,7 +34,7 @@ function Price({ item, mode }) {
     <div className="price">
       {tradeOn && <div className="trade">{money(t.trade)}{unit} <span>trade, {t.pct}% off</span></div>}
       <div className="retail">{mode === 'trade' ? 'Retail ' : ''}{money(item.price)}{unit}</div>
-      {mode === 'trade' && t.kind === 'quote' && <div className="retail">Trade pricing by quote</div>}
+      {mode === 'trade' && t.kind === 'quote' && <div className="retail">Ordered by quote</div>}
     </div>
   )
 }
@@ -77,7 +77,7 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
       {src === 'catalog' && item.colourways && <div className="meta">{colourLine(item.colourways)}</div>}
       <div>
         {src === 'catalog' && item.lead_time && !clientMode && <span className="badge">Made to order · {item.lead_time}</span>}
-        {pillow && <span className="badge ok">{item.piece_size || 'Size not provided'}</span>}
+        {pillow && <span className="badge ok">{pillowSize(item.piece_size) || 'Size not provided'}</span>}
         {src === 'exchange' && !pillow && <span className="badge ok">{byTheYardYards(item) > 0 ? `${fmtYards(byTheYardYards(item))} yd available` : item.piece_size || 'One piece'}</span>}
         {src === 'exchange' && !pillow && <span className="badge">Ready to ship</span>}
         {src === 'partner' && <span className="badge">Checked {fmtDate(item.last_checked_at)}</span>}
@@ -86,6 +86,7 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
         {held && hold.reason === 'pillow' && <span className="badge">{mine ? 'Reserved for you' : 'Reserved'} until {fmtDate(hold.ends_at)}</span>}
         {held && !String(hold.reason).startsWith('pillow') && <span className="badge">{mine ? 'Your hold' : 'Held'} until {fmtDate(hold.ends_at)}</span>}
       </div>
+      <div className="card-foot">
       {!clientMode && priceMode !== 'hidden' && <Price item={item} mode={priceMode} />}
       {why && <div className="why">{why}</div>}
       {!clientMode && (
@@ -115,6 +116,7 @@ export default function ProductCard({ item, why, projectId, clientMode, onRemove
       )}
       {!clientMode && (src === 'catalog' || (src === 'exchange' && (!held || mine))) && <OrderBox item={item} onQuote={() => ask('yardage')} />}
       {msg && <div className="note" role="status">{msg}</div>}
+      </div>
     </article>
   )
 }

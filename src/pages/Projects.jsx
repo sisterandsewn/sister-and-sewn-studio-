@@ -117,7 +117,7 @@ export default function Projects() {
               </button>
         })}
       </div>
-      {!projects.length && <p className="note" style={{ marginTop: 24 }}>No projects yet.</p>}
+      {!projects.length && <p className="note" style={{ marginTop: 24 }}>No projects yet. Create one for each room. Save fabrics, Exchange pieces and pillows to it, keep notes, and see your sisterandsewn.com orders and memos in one place. Add an install date and Studio will tell you when to order.</p>}
       {unfiled.length > 0 && <>
         <h2 style={{ marginTop: 48 }}>Orders and memos</h2>
         <p className="lede" style={{ marginTop: 6 }}>From sisterandsewn.com, with the email you sign in with. Choose a project for each one to keep it with the rest of the room.</p>

@@ -21,6 +21,14 @@ function CatalogOrder({ item, yards, onQuote }) {
   const [kind, setKind] = useState(yards ? 'yard' : 'sample')
   const wallMin = item.type === 'Wallpaper' ? WALLPAPER_MIN_YARDS : FABRIC_MIN_YARDS
   const [qty, setQty] = useState(Math.max(wallMin, Number(yards) || wallMin))
+  if (isHaines(item)) {
+    return (
+      <div className="order">
+        <p className="order-note">Ordered by quote. Ask the Desk for yardage or a sample.</p>
+        <button type="button" className="pri" onClick={onQuote}>Request a quote</button>
+      </div>
+    )
+  }
   if (!variants.length) return null
   const pick = (k) => variants.find((v) => v.kind === k && (!colourways.length || v.colourway === colour))
   const sample = pick('sample'), yard = pick('yard')
@@ -34,7 +42,7 @@ function CatalogOrder({ item, yards, onQuote }) {
   return (
     <div className="order">
       {colourways.length > 1 && (
-        <label className="field">Colourway
+        <label className="field">Colorway
           <select value={colour} onChange={(e) => setColour(e.target.value)}>{colourways.map((c) => <option key={c}>{c}</option>)}</select>
         </label>
       )}

@@ -98,7 +98,7 @@ export default function Collections() {
       </section>
 
       <div className="filterbar">
-        <div className="filter-q"><label htmlFor="cq">Search</label><input id="cq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Pattern, maker or colour" /></div>
+        <div className="filter-q"><label htmlFor="cq">Search</label><input id="cq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Pattern, maker or color" /></div>
         <div className="filter-c"><label htmlFor="cc">Collection</label>
           <select id="cc" value={coll} onChange={(e) => setColl(e.target.value)}>
             <option value="">All collections</option>{collections.map((c) => <option key={c} value={c}>{c}</option>)}

@@ -56,7 +56,7 @@ function Request({ r, name, onDone }) {
       {options.length > 0 && <div className="note">Options: {options.map((id) => (
         <span key={id} style={{ marginRight: 12 }}>{items[id]?.title || id} <button className="link" onClick={() => setOptions((l) => l.filter((x) => x !== id))} aria-label={`Remove ${items[id]?.title || id}`}>remove</button></span>))}</div>}
       <label htmlFor={`f-${r.id}`}>Add an Exchange piece</label>
-      <input id={`f-${r.id}`} value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search the Exchange by name, maker or colour" />
+      <input id={`f-${r.id}`} value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search the Exchange by name, maker or color" />
       {found.map((it) => <div className="task" key={it.id}><span className="dot" /><span style={{ flex: 1 }}>{it.title} <span className="note">{it.maker || 'The Exchange'}</span></span>
         <button className="link" onClick={() => { setOptions((l) => [...l, it.id]); setFind('') }}>Add</button></div>)}
       <label htmlFor={`r-${r.id}`}>Reply</label>

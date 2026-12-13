@@ -69,7 +69,7 @@ export default function LookingFor() {
         <label className="fld" htmlFor="lf-what">What you're looking for</label>
         <textarea id="lf-what" rows={3} value={what} onChange={(e) => setWhat(e.target.value)} placeholder="A pattern name, or a description: a small-scale blue and white floral linen for a breakfast room" />
         <div className="row">
-          <div style={{ flex: 1 }}><label className="fld" htmlFor="lf-col">Colours</label><input id="lf-col" value={colours} onChange={(e) => setColours(e.target.value)} placeholder="Indigo, cream" /></div>
+          <div style={{ flex: 1 }}><label className="fld" htmlFor="lf-col">Colors</label><input id="lf-col" value={colours} onChange={(e) => setColours(e.target.value)} placeholder="Indigo, cream" /></div>
           <div style={{ flex: 1 }}><label className="fld" htmlFor="lf-qty">Yards</label><input id="lf-qty" value={qty} onChange={(e) => setQty(e.target.value)} placeholder="4 yd" /></div>
         </div>
         <div className="row">
