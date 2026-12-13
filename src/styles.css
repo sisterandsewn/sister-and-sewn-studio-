@@ -432,3 +432,18 @@ main > .eyebrow:first-child { margin-top: 18px }
 .card .mk { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .card h3 { line-height: 1.15; min-height: 2.3em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
 .card .card-foot { margin-top: auto; padding-top: 10px; display: flex; flex-direction: column }
+
+/* Welcome: the Studio logo carries the name, so the page is one centered column */
+.welcome { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "actions"; justify-items: center; max-width: 560px; padding: clamp(32px, 7vh, 88px) 24px 40px }
+.welcome-head { align-self: auto; max-width: 480px }
+.welcome-logo { margin: 0 auto; width: min(420px, 78vw); line-height: 0 }
+.welcome-logo img { display: block; width: 100%; height: auto }
+.welcome-lede { margin-top: 30px }
+@media (prefers-color-scheme: dark) {
+  .welcome-logo { background: #F6F0E5; padding: 24px }
+}
+@media (max-width: 860px) {
+  .welcome { padding: 36px 0 36px }
+  .welcome-head { padding: 0 24px }
+  .welcome-lede { margin-top: 22px }
+}

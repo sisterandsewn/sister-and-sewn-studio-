@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase, linkError } from '../lib/supabase.js'
 
-// The one illustrated screen in the Studio: a painted room, then the way in.
+// The one illustrated screen in the Studio: the Studio logo, then the way in.
 export default function SignIn() {
   const [email, setEmail] = useState('')
   const [state, setState] = useState('')
@@ -25,13 +25,13 @@ export default function SignIn() {
 
   return (
     <div className="welcome">
-      <figure className="welcome-art">
-        <img src="/img/studio-welcome-1400.jpg" srcSet="/img/studio-welcome-800.jpg 800w, /img/studio-welcome-1400.jpg 1400w"
-          sizes="(max-width: 860px) 100vw, 50vw" alt="A painted room with pink walls, a sage chest of drawers, framed fabric swatches and an open balcony door" />
-      </figure>
       <div className="welcome-head">
-        <h1 className="welcome-name">Sister &amp; Sewn</h1>
-        <p className="welcome-studio">Studio</p>
+        <h1 className="welcome-logo">
+          <picture>
+            <source type="image/webp" srcSet="/img/studio-logo-640.webp 640w, /img/studio-logo-1100.webp 1100w" sizes="(max-width: 860px) 78vw, 420px" />
+            <img src="/img/studio-logo-1100.png" width="1100" height="1313" alt="The Studio by Sister & Sewn" />
+          </picture>
+        </h1>
         <p className="welcome-lede">The trade companion to sisterandsewn.com. Artist-led textiles and wallcoverings, the Exchange, and a desk that finds the rest.</p>
       </div>
       <div className="welcome-actions">
