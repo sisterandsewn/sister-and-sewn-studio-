@@ -454,3 +454,11 @@ main > .eyebrow:first-child { margin-top: 18px }
   .welcome-head { padding: 0 24px }
   .welcome-lede { margin-top: 18px }
 }
+
+/* PIN sign-in */
+.pin-input { font-family: var(--type, 'Courier Prime', monospace); font-size: 22px; letter-spacing: .5em; text-align: center }
+.pin-input::placeholder { letter-spacing: .1em; font-size: 16px }
+.welcome-alt { margin: 4px 0 0; text-align: center }
+.welcome-page .welcome-link { color: var(--ivory); font-size: inherit; letter-spacing: normal; text-transform: none; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; min-height: 0; padding: 0 }
+.welcome-page .welcome-link:hover { background: none; color: var(--ivory); opacity: .8 }
+.setpin-title { font-family: var(--serif); font-weight: 300; font-size: clamp(32px, 5vw, 44px); margin: 0 }

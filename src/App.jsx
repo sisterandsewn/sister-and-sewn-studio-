@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { NavLink, Route, Routes, Navigate, useLocation } from 'react-router-dom'
 import { supabase, configured } from './lib/supabase.js'
 import SignIn from './pages/SignIn.jsx'
+import SetPin from './pages/SetPin.jsx'
+import { cameFromCode, clearCodeSignIn, pinSkipped, skipPin, unskipPin } from './lib/pin.js'
 import Today from './pages/Today.jsx'
 import Ask from './pages/Ask.jsx'
 import Projects from './pages/Projects.jsx'
@@ -37,6 +39,7 @@ export default function App() {
   const [projects, setProjects] = useState([]) // with project_items
   const [orders, setOrders] = useState([])     // the designer's own Shopify orders, with lines and shipments
   const [error, setError] = useState('')
+  const [pinScreen, setPinScreen] = useState(null) // null | 'set' | 'change'
 
   useEffect(() => {
     if (!configured) return
@@ -44,6 +47,20 @@ export default function App() {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
     return () => sub.subscription.unsubscribe()
   }, [])
+
+  // Once per sign-in: offer a PIN to anyone without one, and to anyone who just signed in with an emailed code.
+  const uid = session?.user?.id
+  useEffect(() => {
+    if (!uid) { setPinScreen(null); return }
+    const hasPin = session.user.user_metadata?.pin_set === true
+    if (cameFromCode() || (!hasPin && !pinSkipped(uid))) setPinScreen('set')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid])
+  const pinDone = () => { unskipPin(uid); clearCodeSignIn(); setPinScreen(null) }
+  const pinLater = () => {
+    if (session?.user?.user_metadata?.pin_set !== true) skipPin(uid)
+    clearCodeSignIn(); setPinScreen(null)
+  }
 
   const loadProjects = useCallback(async () => {
     const { data, error: e } = await supabase.from('projects')
@@ -155,6 +172,7 @@ export default function App() {
   if (!configured) return <div className="center"><div><h1>Almost ready</h1><p className="note">Add the Supabase address and key to the environment settings. See README.md.</p></div></div>
   if (session === undefined) return <div className="center note">Opening the Studio…</div>
   if (!session) return <SignIn />
+  if (pinScreen) return <SetPin changing={session.user.user_metadata?.pin_set === true} onDone={pinDone} onSkip={pinLater} />
   if (profile === null) return <div className="center note">Opening the Studio…</div>
   if (!staff && profile.trade_status !== 'approved') return <Pending profile={profile} />
 
@@ -195,6 +213,7 @@ export default function App() {
           <NavLink to="/calculate" className="quiet top-link">Calculators</NavLink>
           {staff && <NavLink to="/desk" className="quiet top-link">Desk</NavLink>}
           {staff && <NavLink to="/admin" className="quiet top-link">Admin</NavLink>}
+          <button className="link" onClick={() => setPinScreen('change')}>{session.user.user_metadata?.pin_set ? 'Change PIN' : 'Set PIN'}</button>
           <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button>
         </span>
       </header>
