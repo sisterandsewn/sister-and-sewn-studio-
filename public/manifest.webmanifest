@@ -4,7 +4,7 @@
   "description": "The trade companion to sisterandsewn.com, for interior designers.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#2A211C",
+  "background_color": "#F0E8D3",
   "theme_color": "#F6F0E5",
   "icons": [
     {
@@ -24,12 +24,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ],
   "id": "/"
