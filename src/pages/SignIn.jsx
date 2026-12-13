@@ -38,8 +38,8 @@ export default function SignIn() {
       <div className="welcome-head">
         <h1 className="welcome-logo">
           <picture>
-            <source type="image/webp" srcSet="/img/studio-logo-640.webp 640w, /img/studio-logo-1100.webp 1100w" sizes="(max-width: 860px) 86vw, 480px" />
-            <img src="/img/studio-logo-1100.png" width="1100" height="1032" alt="The Studio by Sister & Sewn: a striped-awning storefront with fabric in the windows" />
+            <source type="image/webp" srcSet="/img/studio-logo-640.webp 640w, /img/studio-logo-1153.webp 1153w" sizes="(max-width: 860px) 86vw, 480px" />
+            <img src="/img/studio-logo-1153.png" width="1153" height="1082" alt="The Studio by Sister & Sewn: a striped-awning storefront with fabric in the windows" />
           </picture>
         </h1>
         <p className="welcome-lede">The trade companion to sisterandsewn.com. Artist-led textiles and wallcoverings, the Exchange, and a desk that finds the rest.</p>
