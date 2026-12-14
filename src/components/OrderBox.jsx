@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cartUrl, FABRIC_MIN_YARDS, WALLPAPER_MIN_YARDS } from '../lib/calc.js'
-import { byTheYard } from '../lib/util.js'
+import { byTheYard, byTheRoll } from '../lib/util.js'
 
 const isHaines = (item) => /haines/i.test(String(item.maker || ''))
 
@@ -19,8 +19,9 @@ function CatalogOrder({ item, yards, onQuote }) {
   const colourways = useMemo(() => [...new Set(variants.map((v) => v.colourway).filter(Boolean))], [variants])
   const [colour, setColour] = useState(colourways[0] || '')
   const [kind, setKind] = useState(yards ? 'yard' : 'sample')
-  const wallMin = item.type === 'Wallpaper' ? WALLPAPER_MIN_YARDS : FABRIC_MIN_YARDS
-  const [qty, setQty] = useState(Math.max(wallMin, Number(yards) || wallMin))
+  const roll = byTheRoll(item)
+  const wallMin = roll ? 1 : item.type === 'Wallpaper' ? WALLPAPER_MIN_YARDS : FABRIC_MIN_YARDS
+  const [qty, setQty] = useState(roll ? 1 : Math.max(wallMin, Number(yards) || wallMin))
   if (isHaines(item)) {
     return (
       <div className="order">
@@ -34,8 +35,9 @@ function CatalogOrder({ item, yards, onQuote }) {
   const sample = pick('sample'), yard = pick('yard')
   const quote = isHaines(item)
   const wall = item.type === 'Wallpaper'
-  const min = wall ? WALLPAPER_MIN_YARDS : FABRIC_MIN_YARDS
-  const unit = wall ? 'linear yd' : 'yd'
+  const min = wallMin
+  const unit = roll ? (Math.round(Number(qty) || 1) === 1 ? 'roll' : 'rolls') : wall ? 'linear yd' : 'yd'
+  const rollSize = roll ? String(item.sold_by).replace(/^by the roll\s*/i, '').replace(/[()]/g, '') : ''
   const n = Math.max(min, Math.round(Number(qty) || min))
   const v = kind === 'sample' ? sample : yard
 
@@ -48,10 +50,19 @@ function CatalogOrder({ item, yards, onQuote }) {
       )}
       <div className="order-choice" role="radiogroup" aria-label="Order">
         {sample && <button type="button" role="radio" aria-checked={kind === 'sample'} className={kind === 'sample' ? 'on' : ''} onClick={() => setKind('sample')}>Sample</button>}
-        <button type="button" role="radio" aria-checked={kind === 'yard'} className={kind === 'yard' ? 'on' : ''} onClick={() => setKind('yard')}>{wall ? 'By the linear yard' : 'Yardage'}</button>
+        <button type="button" role="radio" aria-checked={kind === 'yard'} className={kind === 'yard' ? 'on' : ''} onClick={() => setKind('yard')}>{roll ? 'By the roll' : wall ? 'By the linear yard' : 'Yardage'}</button>
       </div>
       {kind === 'sample' && <p className="order-note">Free to the trade when you check out signed in to your trade account.</p>}
-      {kind === 'yard' && !quote && (
+      {kind === 'yard' && !quote && roll && (
+        <div className="order-qty">
+          <label className="field">Rolls
+            <input type="number" inputMode="numeric" min="1" step="1" value={qty} onChange={(e) => setQty(e.target.value)} />
+          </label>
+          <p className="order-note">Sold by the roll{rollSize ? `, ${rollSize}` : ''}. Ships from the UK, duties included. Your trade price applies at checkout.</p>
+          {item.ship_note && <p className="order-note">{item.ship_note}</p>}
+        </div>
+      )}
+      {kind === 'yard' && !quote && !roll && (
         <div className="order-qty">
           <label className="field">{wall ? 'Linear yards' : 'Yards'}
             <input type="number" inputMode="numeric" min={min} step="1" value={qty} onChange={(e) => setQty(e.target.value)} />

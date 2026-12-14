@@ -56,7 +56,11 @@ export function tradeTerms(item) {
 export const byTheYard = (item) => item.src === 'exchange' && ['fabric', 'trim'].includes(item.category)
   && (/(^|; )sold-by-the-yard(;|$)/.test(item.tags || '') || Number(item.quantity_available) > 1)
 
+// Wallpaper the store sells by the roll (Claire Templer): one roll is the unit, with no yardage minimum.
+export const byTheRoll = (item) => item?.src === 'catalog' && /roll/i.test(String(item.sold_by || ''))
+
 export function priceUnit(item) {
+  if (byTheRoll(item)) return ' / roll'
   if (item.src === 'catalog') return item.type === 'Wallpaper' ? ' / linear yd' : ' / yd'
   if (byTheYard(item)) return ' / yd'
   // A single piece of exactly one yard is priced per yard; under a yard, the price is for that piece.
